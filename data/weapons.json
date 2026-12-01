@@ -1409,7 +1409,7 @@
     ],
     "price": 10000,
     "sell_price": 1000,
-    "in_game": false
+    "in_game": true
   },
   {
     "rarity": 4,
