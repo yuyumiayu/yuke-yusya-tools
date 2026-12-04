@@ -10,6 +10,10 @@ const add = (...vs) => { const o = {hp:0, atk:0, def:0, eva:0, luk:0};
   for (const v of vs) for (const k of K) o[k] += v[k] || 0; return o; };
 const mul = (v, r) => vec(k => r===1 ? v[k] : up(v[k]*r));
 
+// 力餅（武器基本値100%増）は、2つ持っても効果は1つ分（実機で確認、2026-12。docs/実機テスト.md #12）。
+// ゲームで直ったら false にする。計算・総当たりの組・画面の注意（ui.js）がこれに合わせて戻る
+const MOCHI_ONCE = true;
+const isMochi = x => !!x && /武器基本値100%増/.test(x.base_text || "");
 function mods(weapon, armor, items){
   const m = {wBase:1, wGrow:1, aBase:1, aGrow:1};
   const ab = [(weapon&&weapon.ability)||"", (armor&&armor.ability)||""].join("|");
@@ -18,7 +22,8 @@ function mods(weapon, armor, items){
   if (/防具成長補正UP/.test(ab)) m.aGrow += 0.5;
   if (/武器基本値UP/.test(ab)) m.wBase += 0.3;
   if (/武器成長補正UP/.test(ab)) m.wGrow += 0.5;
-  items.forEach(it => { if (it && /武器基本値100%増/.test(it.base_text||"")) m.wBase += 1.0; });
+  let mochi = 0; for (const it of items) if (isMochi(it)) mochi++;
+  m.wBase += MOCHI_ONCE ? Math.min(mochi, 1) : mochi;
   return m;
 }
 
@@ -123,4 +128,4 @@ function synth(g1, e1, g2, e2, bless){
     cost: Math.round((g1.price + g2.price) * (rarity * 0.2 + enhSum * 0.02)),
   };
 }
-if (typeof module !== "undefined") module.exports = {build, forest, synth, resonances, startExp, startLevel, K};
+if (typeof module !== "undefined") module.exports = {build, forest, synth, resonances, startExp, startLevel, K, MOCHI_ONCE, isMochi};
