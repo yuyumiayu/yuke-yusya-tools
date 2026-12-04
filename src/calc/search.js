@@ -18,10 +18,12 @@ function itemPairs(spec){
   const pool = [null, ...(spec.items || [])];
   const f1 = !spec.i1.all, f2 = !spec.i2.all;
   if (f1 && f2) return [[spec.i1.fixed, spec.i2.fixed]];
-  if (f1) return pool.map(x => [spec.i1.fixed, x]);
-  if (f2) return pool.map(x => [x, spec.i2.fixed]);
+  // 力餅を2つ持つ組は、効果が1つ分なので探さない（力餅＋なしと同じ点数で、力餅を1つ無駄にするだけ。engine.js MOCHI_ONCE）
+  const ok = (x, y) => !(MOCHI_ONCE && isMochi(x) && isMochi(y));
+  if (f1) return pool.filter(x => ok(spec.i1.fixed, x)).map(x => [spec.i1.fixed, x]);
+  if (f2) return pool.filter(x => ok(x, spec.i2.fixed)).map(x => [x, spec.i2.fixed]);
   const out = [];                                   // 両方回すときは順番違いを1つにまとめる
-  for (let x = 0; x < pool.length; x++) for (let y = x; y < pool.length; y++) out.push([pool[x], pool[y]]);
+  for (let x = 0; x < pool.length; x++) for (let y = x; y < pool.length; y++) if (ok(pool[x], pool[y])) out.push([pool[x], pool[y]]);
   return out;
 }
 // 道具の組の上下。同じ点数なら、道具を使わない・下位互換の道具を使う組を先に並べるのに使う（メンテナーの方針：在庫を減らさない）。

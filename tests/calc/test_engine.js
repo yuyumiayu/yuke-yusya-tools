@@ -1,4 +1,4 @@
-const {build, forest, synth, resonances, startLevel} = require("../../src/calc/engine.js");
+const {build, forest, synth, resonances, startLevel, MOCHI_ONCE, isMochi} = require("../../src/calc/engine.js");
 const W = require("../../data/weapons.json"), A = require("../../data/armors.json"), I = require("../../data/items.json");
 const w = n => W.find(x=>x.name===n), a = n => A.find(x=>x.name===n), i = n => I.find(x=>x.name===n);
 const ab = {生大:"生命の木の大葉",体大:"体力の木の大葉",豪大:"豪腕の木の大葉",守大:"守りの木の大葉",守実:"守りの木の実",護大:"守護の木の大葉"};
@@ -73,6 +73,20 @@ console.log(`${total-bad}/${total} rows match`);
     console.log(ok?"OK":"NG", "共鳴", label, got.names.join("/"), JSON.stringify(got.s)); if(!ok) bad++;
   }
 }
+// ===== 力餅を2つ持ったとき（MOCHI_ONCE。実機では効果が1つ分。docs/実機テスト.md #12） =====
+{
+  const R = require("../../data/resonances.json");
+  const sw = synth(w("水龍の剣"),75,w("鉄の斧"),60,0).gear, sa = synth(a("ダイヤの鎧"),15,a("鉄の鎧"),15,0).gear, res = resonances(sw, sa, R);
+  const s = n => build(sw, 71, sa, 18, Array(n).fill(i("力餅")), res).at(1), one = s(1), two = s(2);
+  // 実機：水龍の剣＋鉄の斧（合成+71）×ダイヤの鎧＋鉄の鎧（合成+18）、力餅2つ、Lv1 HP70・攻267・防133（＝力餅1つ分）
+  const want = MOCHI_ONCE ? {hp:70, atk:267, def:133} : {hp:90, atk:398, def:143};
+  Object.assign(global, require("../../src/calc/engine.js"));     // search.js は engine の関数をグローバルとして使う
+  const {itemPairs} = require("../../src/calc/search.js");
+  const P = itemPairs({i1:{all:true}, i2:{all:true}, items:[i("力餅"), i("毒草")]}).map(p => p.map(x => x ? x.name : "なし").join("+"));
+  const ok = ["hp","atk","def"].every(k => two[k] === want[k]) && (MOCHI_ONCE ? JSON.stringify(two) === JSON.stringify(one) : two.atk > one.atk)
+    && P.includes("なし+力餅") && P.includes("力餅+力餅") === !MOCHI_ONCE;
+  console.log(ok?"OK":"NG", `力餅2つ（${MOCHI_ONCE ? "効果は1つ分" : "2つ分"}）`, JSON.stringify(two), "総当たりの組", P.join(",")); if(!ok) bad++;
+}
 // ===== 神様の加護（武器なしで攻、防具なしで防が+2〜3。平均の2.5で計算） =====
 {
   const both = build(w("正宗"),0,a("ハイランドメイル"),60,[]);
@@ -113,7 +127,8 @@ console.log(`${total-bad}/${total} rows match`);
   // 正宗+0／ハイメ+60 で道具2つを総当たり → wiki 4F表の正宗+0行の最高点 64
   const base = {w:{fixed:{g:w("正宗"), e:0}}, a:{fixed:{g:a("ハイランドメイル"), e:60}}, i1:{all:true}, i2:{all:true}, items:I, need4:true, top:5};
   const s1 = run(base), r1 = s1.results();
-  const ok1 = s1.total === (I.length+1)*(I.length+2)/2 && r1[0].score === 64;   // 「なし」込みで順番違いをまとめた数
+  const nM = I.filter(isMochi).length, dupM = MOCHI_ONCE ? nM*(nM+1)/2 : 0;      // 力餅を2つ持つ組は探さない（MOCHI_ONCE）
+  const ok1 = s1.total === (I.length+1)*(I.length+2)/2 - dupM && r1[0].score === 64;   // 「なし」込みで順番違いをまとめた数
   console.log(ok1?"OK":"NG", "総当たり 道具2つ", s1.total, "通り 最高", r1[0].score); if(!ok1) bad++;
   // 分担して回しても1本で回したのと同じ上位になる
   const cands = {w:{cands:W.filter(x=>x.rarity===4)}, a:{cands:A.filter(x=>x.rarity<=2 && x.base.def!==null)}, i1:{fixed:i("生命の木の大葉")}, i2:{all:true}, items:I.slice(0,20), need4:false, top:10};

@@ -250,6 +250,10 @@
     const i1 = pick("i1"), i2 = pick("i2");
     cur = {ws, as, i1, i2};
     $("i1h").textContent = itemHint(i1); $("i2h").textContent = itemHint(i2);
+    if (MOCHI_ONCE && isMochi(i1) && isMochi(i2)){                 // 力餅は2つ持っても効果は1つ分（engine.js MOCHI_ONCE）
+      const w = document.createElement("span"); w.className = "ng"; w.textContent = "※2つ目の力餅は効果が出ません";
+      $("i2h").append(document.createElement("br"), w);
+    }
     const res = resonances(ws.g, as.g, R);
     const r = build(ws.g, ws.e, as.g, as.e, [i1,i2], res);
     const m = r.mods, fx = [];
