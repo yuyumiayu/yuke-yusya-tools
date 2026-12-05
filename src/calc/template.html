@@ -72,6 +72,14 @@ td.lbl{font-family:inherit;font-size:13px;color:var(--muted)}
 .clist b{cursor:pointer}
 .clist b:hover{color:var(--text)}
 .cbtn{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+/* 合成装備のプリセット */
+.prow{display:flex;align-items:center;gap:6px}
+.prow>label{flex:none}
+.prow select,.prow input{flex:1 1 0;min-width:0;width:0}         /* 幅は残りに合わせる（入力欄の既定の幅で横にはみ出さないように） */
+.prow input{font:inherit;color:var(--text);background:var(--win-2);border:2px solid var(--muted);border-radius:6px;padding:7px 8px}
+.prow button{flex:none;font:inherit;font-size:13px;color:var(--text);background:transparent;border:2px solid var(--muted);border-radius:6px;padding:6px 10px;cursor:pointer;min-height:40px}
+.prow button:disabled{opacity:.4;cursor:default}
+.clist .pre{color:var(--gold)}
 .cbtn button,.xrun button,.xres button{font:inherit;font-size:13px;color:var(--text);background:transparent;border:2px solid var(--muted);border-radius:6px;padding:4px 10px;cursor:pointer;min-height:36px}
 .clist{max-height:420px;overflow:auto;font-size:13px;border:1px dashed #ffffff26;border-radius:6px;padding:4px 8px}
 .clist b{display:block;color:var(--muted);font-weight:400;margin-top:4px}
@@ -170,10 +178,12 @@ td.lbl{font-family:inherit;font-size:13px;color:var(--muted)}
         <div class="seg" role="radiogroup" aria-label="武器の入力方法"><button type="button" role="radio" aria-checked="true" data-slot="w" data-mode="plain">そのまま</button><button type="button" role="radio" aria-checked="false" data-slot="w" data-mode="synth">合成</button></div></div>
       <div id="w-plain"><select id="w"></select><div class="enh"><button type="button" data-t="w" data-d="-1" aria-label="武器の強化値を1下げる">−1</button><input id="we" type="number" min="0" inputmode="numeric" aria-label="武器の強化値"><button type="button" data-t="w" data-d="1" aria-label="武器の強化値を1上げる">+1</button><button type="button" class="max" data-t="w" data-d="max">MAX</button></div></div>
       <div id="w-synth" hidden>
+        <div class="mat prow"><label for="wpre">プリセット</label><select id="wpre" aria-label="武器のプリセットを呼び出す"></select><button type="button" id="wpdel">削除</button></div>
         <div class="mat"><label for="w1">素材1</label><select id="w1"></select></div>
         <div class="mat"><label for="w2">素材2</label><select id="w2"></select></div>
         <div class="mat"><label for="wse">合成後の強化値（神の祝福込み）</label><div class="enh"><button type="button" data-t="ws" data-d="-1" aria-label="合成した武器の強化値を1下げる">−1</button><input id="wse" type="number" min="0" inputmode="numeric"><button type="button" data-t="ws" data-d="1" aria-label="合成した武器の強化値を1上げる">+1</button><button type="button" class="max" data-t="ws" data-d="max">MAX</button></div></div>
         <div class="synres" id="wsr" aria-live="polite"></div>
+        <div class="mat prow"><input id="wpn" type="text" maxlength="40" autocomplete="off" aria-label="武器のプリセットの名前"><button type="button" id="wpsave">プリセットに保存</button></div>
       </div>
       <div class="hint" id="wh"></div>
     </div>
@@ -183,10 +193,12 @@ td.lbl{font-family:inherit;font-size:13px;color:var(--muted)}
         <div class="seg" role="radiogroup" aria-label="防具の入力方法"><button type="button" role="radio" aria-checked="true" data-slot="a" data-mode="plain">そのまま</button><button type="button" role="radio" aria-checked="false" data-slot="a" data-mode="synth">合成</button></div></div>
       <div id="a-plain"><select id="a"></select><div class="enh"><button type="button" data-t="a" data-d="-1" aria-label="防具の強化値を1下げる">−1</button><input id="ae" type="number" min="0" inputmode="numeric" aria-label="防具の強化値"><button type="button" data-t="a" data-d="1" aria-label="防具の強化値を1上げる">+1</button><button type="button" class="max" data-t="a" data-d="max">MAX</button></div></div>
       <div id="a-synth" hidden>
+        <div class="mat prow"><label for="apre">プリセット</label><select id="apre" aria-label="防具のプリセットを呼び出す"></select><button type="button" id="apdel">削除</button></div>
         <div class="mat"><label for="a1">素材1</label><select id="a1"></select></div>
         <div class="mat"><label for="a2">素材2</label><select id="a2"></select></div>
         <div class="mat"><label for="ase">合成後の強化値（神の祝福込み）</label><div class="enh"><button type="button" data-t="as" data-d="-1" aria-label="合成した防具の強化値を1下げる">−1</button><input id="ase" type="number" min="0" inputmode="numeric"><button type="button" data-t="as" data-d="1" aria-label="合成した防具の強化値を1上げる">+1</button><button type="button" class="max" data-t="as" data-d="max">MAX</button></div></div>
         <div class="synres" id="asr" aria-live="polite"></div>
+        <div class="mat prow"><input id="apn" type="text" maxlength="40" autocomplete="off" aria-label="防具のプリセットの名前"><button type="button" id="apsave">プリセットに保存</button></div>
       </div>
       <div class="hint" id="ah"></div>
     </div>

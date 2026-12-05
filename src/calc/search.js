@@ -53,6 +53,7 @@ function slotList(s){
   const enhOf = g => { const mx = g.max_enhance || 0, v = s.enh && s.enh[g.name];
     return v == null ? mx : Math.max(0, Math.min(mx, v)); };
   const out = s.cands.map(g => ({g, e:enhOf(g)}));
+  if (s.presets) out.push(...s.presets);           // 合成装備のプリセット（{g:合成した装備, e:強化値, pre:名前}。強化値はそのまま）
   if (s.synth && s.synth.pin){
     const pin = s.synth.pin;
     for (const g of s.cands){
@@ -123,7 +124,7 @@ function makeSearch(spec, R){
   const results = () => best.map(({key, w, a, items, r, f}) => ({
     key, score:f.score, ok4:f.ok4, ok8:f.ok8, start:r.start,
     w:w.g ? w.g.name : null, we:w.e, a:a.g ? a.g.name : null, ae:a.e, items:items.map(x => x ? x.name : null),
-    wParts:w.g && w.g.parts || null, aParts:a.g && a.g.parts || null,
+    wParts:w.g && w.g.parts || null, aParts:a.g && a.g.parts || null, wPre:w.pre || null, aPre:a.pre || null,
     wOre:w.g && w.g.parts ? Math.max(2, w.g.rarity) : null, aOre:a.g && a.g.parts ? Math.max(2, a.g.rarity) : null,   // 合成鉱（合計レア度、最低2）
     res:r.res.map(x => x.name), lv14:r.at(14), lv50:r.at(50),
   }));

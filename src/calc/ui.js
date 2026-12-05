@@ -191,6 +191,34 @@
     else { mode[t] = "plain"; $(t).value = v ? idx(v.name) : ""; $(t+"e").value = v ? v.e : 0; }
   }
   const putItem = (k, n) => { const j = n ? I.findIndex(g => g.name === n) : -1; $(k).value = j < 0 ? "" : String(j); };
+
+  // ===== 合成装備のプリセット（localStorage yuke-calc-presets） =====
+  // 武器・防具ごとに [{name, parts:[素材1, 素材2], e}]（e は合成後の強化値、祝福込み）。名前は重ならない（同じ名前で保存すると上書き）。
+  // 名前が空欄なら「素材1＋素材2」。総当たりでは候補の「プリセット」のまとまりに入り、強化値はそのまま使う
+  const PK = "yuke-calc-presets";
+  const presetOK = p => !!p && typeof p === "object" && typeof p.name === "string" && !!p.name.trim() && p.name.length <= 40 &&
+    Array.isArray(p.parts) && p.parts.length === 2 && p.parts.every(n => typeof n === "string") && Number.isInteger(p.e) && p.e >= 0;
+  let presets = {w:[], a:[]};
+  try{ const s = JSON.parse(localStorage.getItem(PK) || "{}") || {};
+    ["w","a"].forEach(t => { if (Array.isArray(s[t])) presets[t] = s[t].filter(presetOK); }); }catch(e){}
+  const savePresets = () => { try{ localStorage.setItem(PK, JSON.stringify(presets)); }catch(e){} };
+  // 計算に使う形 {g, e, pre}。素材がデータにないものは null（gearOf が「なし」にする）
+  const presetGear = (t, p) => { const v = gearOf(t, {parts:p.parts, e:p.e}); return v.g ? {g:v.g, e:v.e, pre:p.name} : null; };
+  const sameParts = (x, y) => x.length === y.length && [...x].sort().join("\n") === [...y].sort().join("\n");
+  function fillPresets(t){
+    $(t+"pre").innerHTML = `<option value="">${presets[t].length ? "呼び出す" : "（まだありません）"}</option>` +
+      presets[t].map((p, k) => `<option value="${k}"${presetGear(t, p) ? "" : " disabled"}>${esc(p.name)} +${p.e}</option>`).join("");
+  }
+  // 欄の合成装備がプリセットと同じなら、そのプリセットを選んだ状態にする。保存は素材が2つそろっているときだけ
+  function syncPresets(){
+    ["w","a"].forEach(t => {
+      const s = t === "w" ? cur.ws : cur.as, on = mode[t] === "synth" && !!s.g;
+      const k = on ? presets[t].findIndex(p => sameParts(p.parts, s.g.parts) && p.e === s.e) : -1;
+      $(t+"pre").value = k < 0 ? "" : String(k);
+      $(t+"pdel").disabled = k < 0; $(t+"psave").disabled = !on;
+      $(t+"pn").placeholder = on ? `名前（空欄なら ${s.g.name}）` : "名前";
+    });
+  }
   // セットを欄に入れる。使っていない方のモード（そのまま／合成）の欄は空にする（前のセットの装備を残さない）
   const clearGear = t => { [t, t+"1", t+"2"].forEach(id => $(id).value = ""); $(t+"e").value = $(t+"se").value = 0; };
   const putSet = x => { ["w", "a"].forEach(t => { clearGear(t); putGear(t, x[t]); }); putItem("i1", x.i[0]); putItem("i2", x.i[1]); };
@@ -249,6 +277,7 @@
     const ws = slot("w"), as = slot("a");
     const i1 = pick("i1"), i2 = pick("i2");
     cur = {ws, as, i1, i2};
+    syncPresets();
     $("i1h").textContent = itemHint(i1); $("i2h").textContent = itemHint(i2);
     if (MOCHI_ONCE && isMochi(i1) && isMochi(i2)){                 // 力餅は2つ持っても効果は1つ分（engine.js MOCHI_ONCE）
       const w = document.createElement("span"); w.className = "ng"; w.textContent = "※2つ目の力餅は効果が出ません";
@@ -323,13 +352,19 @@
   // 保存内容は形を確かめてから使う（こわれた部分は初めの状態に戻す。強化値は0以上の整数だけ）
   const strs = v => Array.isArray(v) ? v.filter(x => typeof x === "string") : [];
   const enhs = v => Object.fromEntries(Object.entries(v && typeof v === "object" ? v : {}).filter(([, x]) => Number.isInteger(x) && x >= 0));
-  let off = {w:[], a:[], i:[], enh:{w:{}, a:{}}};
-  try{ const s = JSON.parse(localStorage.getItem(CK) || "{}") || {};
-    off = {w:strs(s.w), a:strs(s.a), i:strs(s.i), enh:{w:enhs(s.enh && s.enh.w), a:enhs(s.enh && s.enh.a)}}; }catch(e){}
+  let off = {w:[], a:[], i:[], enh:{w:{}, a:{}}, pre:{w:[], a:[]}};     // pre：候補から外したプリセットの名前
+  try{ const s = JSON.parse(localStorage.getItem(CK) || "{}") || {}, p = s.pre && typeof s.pre === "object" ? s.pre : {};
+    off = {w:strs(s.w), a:strs(s.a), i:strs(s.i), enh:{w:enhs(s.enh && s.enh.w), a:enhs(s.enh && s.enh.a)}, pre:{w:strs(p.w), a:strs(p.a)}}; }catch(e){}
   const candsOf = t => CL[t].filter(x => !off[t].includes(x.name));
+  const PRE_G = "プリセット";                                  // 候補の一覧のまとまりの名前
+  const presetsOf = t => t === "i" ? [] : presets[t];
+  const presetsOn = t => presetsOf(t).filter(p => !off.pre[t].includes(p.name)).map(p => presetGear(t, p)).filter(Boolean);
   const saveCands = () => { try{ localStorage.setItem(CK, JSON.stringify(off)); }catch(e){} };
   function fillCands(t){
-    $("c"+t).querySelector(".clist").innerHTML = groupsOf(CL[t], t === "i").map(([n, xs]) => `<b data-g="${n}" role="button" tabindex="0">${n}</b>` +
+    // 合成装備のプリセットは一番上のまとまり。強化値は保存した値のまま（欄はない）
+    const pre = presetsOf(t).length ? `<b data-g="${PRE_G}" role="button" tabindex="0">${PRE_G}</b>` + presetsOf(t).map(p =>
+      `<label class="pre"><input type="checkbox" data-pre="${esc(p.name)}"${off.pre[t].includes(p.name) ? "" : " checked"}${presetGear(t, p) ? "" : " disabled"}> ${esc(p.name)} +${p.e}</label>`).join("") : "";
+    $("c"+t).querySelector(".clist").innerHTML = pre + groupsOf(CL[t], t === "i").map(([n, xs]) => `<b data-g="${n}" role="button" tabindex="0">${n}</b>` +
       xs.map(([x]) => {
         const ck = `<label><input type="checkbox" value="${esc(x.name)}"${off[t].includes(x.name) ? "" : " checked"}> ${esc(x.name)}</label>`;
         if (t === "i") return ck;
@@ -348,11 +383,19 @@
         else { off.enh[t][n] = Math.max(0, Math.min(mx, v)); e.target.value = off.enh[t][n]; }
         saveCands(); return;
       }
+      if (e.target.dataset.pre != null){                       // プリセット
+        const n = e.target.dataset.pre; off.pre[t] = off.pre[t].filter(x => x !== n); if (!e.target.checked) off.pre[t].push(n);
+        saveCands(); sweepInfo(); return;
+      }
       const n = e.target.value; off[t] = off[t].filter(x => x !== n); if (!e.target.checked) off[t].push(n);
       saveCands(); sweepInfo();
     });
     // まとまりの見出し（☆1・大葉など）：そのまとまりが全部入っていれば全部外し、そうでなければ全部入れる
     const toggleGroup = g => {
+      if (g === PRE_G){
+        const names = presetsOf(t).map(p => p.name), allOn = names.every(n => !off.pre[t].includes(n));
+        off.pre[t] = allOn ? names : []; saveCands(); fillCands(t); sweepInfo(); return;
+      }
       const names = CL[t].filter(x => groupName(x, t === "i") === g).map(x => x.name);
       const allOn = names.every(n => !off[t].includes(n));
       off[t] = off[t].filter(n => !names.includes(n)); if (allOn) off[t].push(...names);
@@ -364,6 +407,7 @@
       // 全部選ぶ／全部外す／今のゲームにあるものだけ（in_game が false のものを外す）
       const v = b.dataset.all;
       off[t] = v === "1" ? [] : v === "game" ? CL[t].filter(x => x.in_game === false).map(x => x.name) : CL[t].map(x => x.name);
+      if (t !== "i") off.pre[t] = v === "0" ? presetsOf(t).map(p => p.name) : [];   // プリセットは手持ちなので「今のゲームにある」
       saveCands(); fillCands(t); sweepInfo();
     }));
   });
@@ -371,8 +415,8 @@
   function spec(){
     const x = k => $(k+"x").checked, cap = +$("xcap").value;
     const s = {
-      w: x("w") ? {cands:candsOf("w"), synth:$("xsw").checked ? {cap, pin:pinOf("w")} : null, enh:off.enh.w} : {fixed:{g:cur.ws.g, e:cur.ws.e}},
-      a: x("a") ? {cands:candsOf("a"), synth:$("xsa").checked ? {cap, pin:pinOf("a")} : null, enh:off.enh.a} : {fixed:{g:cur.as.g, e:cur.as.e}},
+      w: x("w") ? {cands:candsOf("w"), synth:$("xsw").checked ? {cap, pin:pinOf("w")} : null, enh:off.enh.w, presets:presetsOn("w")} : {fixed:{g:cur.ws.g, e:cur.ws.e}},
+      a: x("a") ? {cands:candsOf("a"), synth:$("xsa").checked ? {cap, pin:pinOf("a")} : null, enh:off.enh.a, presets:presetsOn("a")} : {fixed:{g:cur.as.g, e:cur.as.e}},
       i1: x("i1") ? {all:true} : {fixed:cur.i1},
       i2: x("i2") ? {all:true} : {fixed:cur.i2},
       items: candsOf("i"),
@@ -425,7 +469,7 @@
     $("xsl-i").querySelector(".xbody").hidden = !on("i1") && !on("i2");
     $("xh-i").firstChild.textContent = on("i1") && on("i2") ? "道具1・道具2" : on("i1") ? "道具1" : "道具2";
     $("xsyn").hidden = !((on("w") && $("xsw").checked) || (on("a") && $("xsa").checked));   // 合計レア度の上限は合成を探すときだけ
-    ["w","a","i"].forEach(t => $("c"+t).querySelector("summary span").textContent = `${candsOf(t).length}/${CL[t].length}`);
+    ["w","a","i"].forEach(t => $("c"+t).querySelector("summary span").textContent = `${candsOf(t).length + (t === "i" ? 0 : presetsOn(t).length)}/${CL[t].length + presetsOf(t).length}`);
     $("xlvl").hidden = $("xs").value === "forest";
     if (running) return;
     const p = spec(), n = v => v.toLocaleString("ja-JP");
@@ -443,11 +487,14 @@
     $("xr").innerHTML = list.map((x, k) => {
       const v = byForest ? `${x.score}点` : x.key[0];
       const it = x.items.filter(Boolean).join("・") || "道具なし";
-      const syn = [x.wParts && "武器は合成", x.aParts && "防具は合成"].filter(Boolean).join("・");
-      const sub = [it, syn && `${syn}（祝福+${BLESS_MAX}込み）`, x.res.length ? "共鳴：" + x.res.join("・") : "", x.start > 1 ? `出発Lv${x.start}` : ""].filter(Boolean).join(" ／ ");
+      const syn = [x.wParts && !x.wPre && "武器は合成", x.aParts && !x.aPre && "防具は合成"].filter(Boolean).join("・");
+      // プリセットは名前で出す（名前が素材名でなければ素材も添える）。もう作ってあるので合成鉱は出さない
+      const pre = [["武器", x.wPre, x.wParts], ["防具", x.aPre, x.aParts]].filter(([, n]) => n)
+        .map(([L, n, ps]) => n === ps.join("＋") ? `${L}はプリセット` : `${L}はプリセット（${ps.join("＋")}）`).join("・");
+      const sub = [it, syn && `${syn}（祝福+${BLESS_MAX}込み）`, pre, x.res.length ? "共鳴：" + x.res.join("・") : "", x.start > 1 ? `出発Lv${x.start}` : ""].filter(Boolean).join(" ／ ");
       const s = x.lv14;
       const ore = n => n ? ` <span class="ore">合成鉱${n}</span>` : "";
-      return `<li><span class="v">${v}</span><span>${esc(x.w || "武器なし")} +${x.we}${ore(x.wOre)} ／ ${esc(x.a || "防具なし")} +${x.ae}${ore(x.aOre)}` +
+      return `<li><span class="v">${v}</span><span>${esc(x.wPre || x.w || "武器なし")} +${x.we}${x.wPre ? "" : ore(x.wOre)} ／ ${esc(x.aPre || x.a || "防具なし")} +${x.ae}${x.aPre ? "" : ore(x.aOre)}` +
         `<small>${esc(sub)}</small><small>Lv14 HP${s.hp} 攻${s.atk} 防${s.def}${byForest ? "" : ` ／ Lv${sp.sort.lv} ${LBL[sp.sort.key]}${x.key[0]}`}</small></span>` +
         `<button type="button" data-k="${k}">反映</button></li>`;
     }).join("");
@@ -541,6 +588,27 @@
     active = k; render();
   }));
   $("mkB").addEventListener("click", () => { sets.b = snapNow(); render(); });
+  // プリセット：選ぶと欄に入れる。保存は今の欄の合成装備（同じ名前があれば上書き）。削除は選んでいるもの
+  ["w","a"].forEach(t => {
+    fillPresets(t);
+    $(t+"pre").addEventListener("change", () => {
+      const p = presets[t][+$(t+"pre").value]; if (!p) return;
+      putGear(t, {parts:[...p.parts], e:p.e}); render();
+    });
+    $(t+"psave").addEventListener("click", () => {
+      const s = t === "w" ? cur.ws : cur.as; if (mode[t] !== "synth" || !s.g) return;
+      const name = $(t+"pn").value.trim().slice(0, 40) || s.g.name, p = {name, parts:[...s.g.parts], e:s.e};
+      const k = presets[t].findIndex(x => x.name === name);
+      if (k < 0) presets[t].push(p); else presets[t][k] = p;
+      savePresets(); $(t+"pn").value = ""; fillPresets(t); fillCands(t); render();
+    });
+    $(t+"pdel").addEventListener("click", () => {
+      const k = +$(t+"pre").value, p = presets[t][k];
+      if (!p || !confirm(`プリセット「${p.name}」を削除しますか？`)) return;
+      presets[t].splice(k, 1); off.pre[t] = off.pre[t].filter(n => n !== p.name);
+      savePresets(); saveCands(); fillPresets(t); fillCands(t); render();
+    });
+  });
   $("mkB0").addEventListener("click", () => { sets.b = {w:null, a:null, i:[null, null]}; putSet(sets.b); render(); });
   $("delB").addEventListener("click", () => { sets.b = null; putSet(sets.a); active = "a"; render(); });
 
