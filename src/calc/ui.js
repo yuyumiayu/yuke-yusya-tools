@@ -115,8 +115,9 @@
   // 道具の行を途中に足したり消したりするときは、ここを前の並び（今の46件）のまま残す
   const OLD_ITEMS = I.map(g=>g.name);
   const SWEEP = ["w","a","i1","i2"];
+  const swOn = {w:false, a:false, i1:false, i2:false};           // 総当たりで入れ替える欄（総当たりの欄のボタンで切り替える）
   function save(){
-    const s = {mode, sweep:SWEEP.filter(k=>$(k+"x").checked), xs:$("xs").value, xlv:$("xlv").value, xn4:$("xn4").checked,
+    const s = {mode, sweep:SWEEP.filter(k=>swOn[k]), xs:$("xs").value, xlv:$("xlv").value, xn4:$("xn4").checked,
                xsw:$("xsw").checked, xsa:$("xsa").checked, xcap:$("xcap").value,
                xfw:$("xfw").value, xfwe:$("xfwe").value, xfa:$("xfa").value, xfae:$("xfae").value};
     FIELDS.forEach(k=>s[k]=$(k).value);
@@ -136,7 +137,7 @@
     else ["i1","i2"].forEach(k=>{ if (s[k]) s[k] = String(I.findIndex(g=>g.name===OLD_ITEMS[+s[k]])); });
     FIELDS.forEach(k=>{ if(s[k]!==undefined) $(k).value = s[k] === "-1" ? "" : s[k]; });
     ["w","a"].forEach(t=>{ const m = s.mode && s.mode[t]; if (m === "plain" || m === "synth") mode[t] = m; });
-    if (Array.isArray(s.sweep)) SWEEP.forEach(k=>$(k+"x").checked = s.sweep.includes(k));
+    if (Array.isArray(s.sweep)) SWEEP.forEach(k=>swOn[k] = s.sweep.includes(k));
     // 選択肢の欄は、選択肢にある値だけ入れる
     const setSel = (id, v) => { if ([...$(id).options].some(o => o.value === v)) $(id).value = v; };
     if (s.xs) setSel("xs", s.xs);
@@ -417,7 +418,7 @@
   });
 
   function spec(){
-    const x = k => $(k+"x").checked, cap = +$("xcap").value;
+    const x = k => swOn[k], cap = +$("xcap").value;
     const s = {
       w: x("w") ? {cands:candsOf("w"), synth:$("xsw").checked ? {cap, pin:pinOf("w")} : null, enh:off.enh.w, presets:presetsOn("w")} : {fixed:{g:cur.ws.g, e:cur.ws.e}},
       a: x("a") ? {cands:candsOf("a"), synth:$("xsa").checked ? {cap, pin:pinOf("a")} : null, enh:off.enh.a, presets:presetsOn("a")} : {fixed:{g:cur.as.g, e:cur.as.e}},
@@ -450,7 +451,7 @@
     // 固定の欄：合成を探すときだけ使える。組める相方がいなければ知らせる
     const fm = [];
     ["w","a"].forEach(t => {
-      const on = $(t+"x").checked && $("xs"+t).checked, pin = pinOf(t);
+      const on = swOn[t] && $("xs"+t).checked, pin = pinOf(t);
       $("xf"+t+"b").classList.toggle("off", !$("xs"+t).checked);
       const g = listOf(t).find(x => x.name === $("xf"+t).value);
       $("xf"+t+"e").max = g ? g.max_enhance || 0 : "";
@@ -458,18 +459,16 @@
         fm.push(`固定した${pin.g.name}（☆${pin.g.rarity}）と組める${t === "w" ? "武器" : "防具"}が候補にありません。合計レア度の上限を上げるか、候補を見直してください。`);
     });
     $("xfm").hidden = !fm.length; $("xfm").textContent = fm.join(" ");
-    SWEEP.forEach(k => $(k).closest(".field").classList.toggle("on", $(k+"x").checked));
-    // 入れ替える欄のボタンと、欄ごとのまとまり（入れ替えない欄は、何で固定されるかを1行で出す）
-    const on = k => $(k+"x").checked;
+    SWEEP.forEach(k => $(k).closest(".field").classList.toggle("on", swOn[k]));   // そうびの欄で、入れ替える欄は金色の枠
+    // 入れ替える欄のボタンと、欄ごとのまとまり。入れ替えない欄は「そのまま：…」の1つにまとめる（全部入れ替えるなら出さない）
+    const on = k => swOn[k];
     document.querySelectorAll("[data-sw]").forEach(b => b.setAttribute("aria-pressed", on(b.dataset.sw)));
     const gearTxt = s => s.g ? `${esc(s.g.name)} +${s.e}` : "なし";
-    [["w", "武器", gearTxt(cur.ws)], ["a", "防具", gearTxt(cur.as)]].forEach(([k, L, txt]) => {
-      $("xo-"+k).hidden = on(k); $("xo-"+k).innerHTML = `${L}　入れ替えない：<b>${txt}</b> のまま`;
-      $("xsl-"+k).querySelector(".xbody").hidden = !on(k);
-    });
-    [["i1", "道具1"], ["i2", "道具2"]].forEach(([k, L]) => {
-      $("xo-"+k).hidden = on(k); $("xo-"+k).innerHTML = `${L}　入れ替えない：<b>${cur[k] ? esc(cur[k].name) : "なし"}</b> のまま`;
-    });
+    const fixed = [["w", "武器", gearTxt(cur.ws)], ["a", "防具", gearTxt(cur.as)],
+                   ["i1", "道具1", cur.i1 ? esc(cur.i1.name) : "なし"], ["i2", "道具2", cur.i2 ? esc(cur.i2.name) : "なし"]].filter(([k]) => !on(k));
+    $("xfix").hidden = !fixed.length;
+    $("xfix").innerHTML = "そのまま：" + fixed.map(([, L, txt]) => `<span>${L} <b>${txt}</b></span>`).join(" ");
+    ["w","a"].forEach(k => $("xsl-"+k).querySelector(".xbody").hidden = !on(k));
     $("xsl-i").querySelector(".xbody").hidden = !on("i1") && !on("i2");
     $("xh-i").firstChild.textContent = on("i1") && on("i2") ? "道具1・道具2" : on("i1") ? "道具1" : "道具2";
     $("xsyn").hidden = !((on("w") && $("xsw").checked) || (on("a") && $("xsa").checked));   // 合計レア度の上限は合成を探すときだけ
@@ -477,12 +476,12 @@
     $("xlvl").hidden = $("xs").value === "forest";
     if (running) return;
     const p = spec(), n = v => v.toLocaleString("ja-JP");
-    if (!p.any){ $("xc").textContent = "入れ替える欄を選んでください。"; $("xc").classList.remove("long"); $("xw").hidden = true; $("xgo").disabled = true; return; }
+    if (!p.any){ $("xc").textContent = "入れ替える欄を選んでください。"; $("xc").classList.remove("long"); $("xgo").disabled = true; return; }
     const sec = p.total * perCombo();
     const est = sec < 1 ? "1秒未満" : sec < 90 ? `約${Math.ceil(sec)}秒` : `約${Math.ceil(sec/60)}分`;
     const long = sec >= LONG_SEC;
     $("xc").textContent = `${long ? "⚠ " : ""}武器 ${n(p.nW)} × 防具 ${n(p.nA)} × 道具 ${n(p.nP)} ＝ ${n(p.total)}通り（目安 ${est}）`;
-    $("xc").classList.toggle("long", long); $("xw").hidden = !long;
+    $("xc").classList.toggle("long", long);
     $("xgo").disabled = p.total === 0;
   }
 
@@ -508,9 +507,9 @@
       if (active === "b" && !sets.b) sets.b = snapNow();          // B を選んでいて B がまだないときは、A をコピーした B に入れる
       // 合成の結果は、素材2つと合成後の強化値（祝福+3込み）を入れる
       const put = (t, name, e, parts) => putGear(t, parts ? {parts, e} : name ? {name, e} : null);
-      if ($("wx").checked) put("w", x.w, x.we, x.wParts);
-      if ($("ax").checked) put("a", x.a, x.ae, x.aParts);
-      ["i1","i2"].forEach((k, j) => { if ($(k+"x").checked) putItem(k, x.items[j]); });
+      if (swOn.w) put("w", x.w, x.we, x.wParts);
+      if (swOn.a) put("a", x.a, x.ae, x.aParts);
+      ["i1","i2"].forEach((k, j) => { if (swOn[k]) putItem(k, x.items[j]); });
       render();
       $("h-eq").scrollIntoView({behavior:"smooth"});
     };
@@ -571,9 +570,8 @@
   $("xgo").addEventListener("click", run);
   $("xstop").addEventListener("click", () => { if (running) finish(running.partial ? running.partial() : [], spec().s, 0, true); });
   // 入れ替える欄：そうびの「総当たり」のチェックと、総当たりの欄のボタンは同じもの
-  SWEEP.forEach(k => $(k+"x").addEventListener("change", render));
   document.querySelectorAll("[data-sw]").forEach(b => b.addEventListener("click", () => {
-    const k = b.dataset.sw; $(k+"x").checked = !$(k+"x").checked; render();
+    const k = b.dataset.sw; swOn[k] = !swOn[k]; render();
   }));
   ["xs","xlv","xn4","xsw","xsa","xcap","xfw","xfa"].forEach(id => $(id).addEventListener(id === "xlv" ? "input" : "change", () => { sweepInfo(); save(); }));
   // 固定する素材の強化値：欄から離れたら、空欄はそのまま（MAX）、数字は 0〜上限にそろえる

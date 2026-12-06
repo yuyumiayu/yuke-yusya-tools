@@ -45,9 +45,6 @@ td.lbl{font-family:inherit;font-size:13px;color:var(--muted)}
 .lv td small{display:block;font-size:10.5px;line-height:1.1}   /* もう一方との差 */
 .lvsw{margin:0 0 8px}
 /* 総当たり */
-.sweep{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;color:var(--muted);margin-left:auto;cursor:pointer}
-.sweep input{accent-color:var(--gold);width:16px;height:16px}
-.labrow .sweep+.seg{margin-left:6px}
 .field.on select{border-color:var(--gold)}
 .cands{display:grid;gap:4px}
 /* 総当たり：入れ替える欄のボタンと、欄ごとのまとまり */
@@ -58,8 +55,11 @@ td.lbl{font-family:inherit;font-size:13px;color:var(--muted)}
 .xslot .xbody{border-left:3px solid var(--gold);padding:6px 0 8px 12px;margin:10px 0}
 .xhead{font-size:14px;color:var(--text);margin:0 0 6px}
 .xhead small{color:var(--gold);font-size:12px;margin-left:6px}
-.xoff{font-size:13px;color:var(--muted);padding:6px 0 6px 15px;border-left:3px solid #ffffff26;margin:6px 0}
-.xoff b{font-weight:400;color:var(--text)}
+/* 入れ替えない欄（そのまま使う装備・道具）。欄ごとにまとめて折り返す */
+.xfix{font-size:13px;color:var(--muted);padding:6px 0 6px 12px;border-left:3px solid #ffffff26;margin:8px 0;line-height:1.7}
+.xfix b{font-weight:400;color:var(--text)}
+.xfix span{display:inline-block;margin-right:10px}
+.cands details .cg{margin:2px 0 6px}
 .xslot .xopt{margin:8px 0 0}
 .xcommon{margin-top:14px;padding-top:10px;border-top:1px dashed #ffffff33}
 .xh{font-family:"DotGothic16",sans-serif;font-weight:400;font-size:15px;margin:14px 0 4px;color:var(--text)}
@@ -175,7 +175,6 @@ td.lbl{font-family:inherit;font-size:13px;color:var(--muted)}
     <div id="eqbody">
     <div class="field">
       <div class="labrow"><label for="w">武器</label>
-        <label class="sweep"><input type="checkbox" id="wx"> 総当たり</label>
         <div class="seg" role="radiogroup" aria-label="武器の入力方法"><button type="button" role="radio" aria-checked="true" data-slot="w" data-mode="plain">そのまま</button><button type="button" role="radio" aria-checked="false" data-slot="w" data-mode="synth">合成</button></div></div>
       <div id="w-plain"><select id="w"></select><div class="enh"><button type="button" data-t="w" data-d="-1" aria-label="武器の強化値を1下げる">−1</button><input id="we" type="number" min="0" inputmode="numeric" aria-label="武器の強化値"><button type="button" data-t="w" data-d="1" aria-label="武器の強化値を1上げる">+1</button><button type="button" class="max" data-t="w" data-d="max">MAX</button></div></div>
       <div id="w-synth" hidden>
@@ -190,7 +189,6 @@ td.lbl{font-family:inherit;font-size:13px;color:var(--muted)}
     </div>
     <div class="field">
       <div class="labrow"><label for="a">防具</label>
-        <label class="sweep"><input type="checkbox" id="ax"> 総当たり</label>
         <div class="seg" role="radiogroup" aria-label="防具の入力方法"><button type="button" role="radio" aria-checked="true" data-slot="a" data-mode="plain">そのまま</button><button type="button" role="radio" aria-checked="false" data-slot="a" data-mode="synth">合成</button></div></div>
       <div id="a-plain"><select id="a"></select><div class="enh"><button type="button" data-t="a" data-d="-1" aria-label="防具の強化値を1下げる">−1</button><input id="ae" type="number" min="0" inputmode="numeric" aria-label="防具の強化値"><button type="button" data-t="a" data-d="1" aria-label="防具の強化値を1上げる">+1</button><button type="button" class="max" data-t="a" data-d="max">MAX</button></div></div>
       <div id="a-synth" hidden>
@@ -204,8 +202,8 @@ td.lbl{font-family:inherit;font-size:13px;color:var(--muted)}
       <div class="hint" id="ah"></div>
     </div>
     <div class="row2">
-      <div class="field"><div class="labrow"><label for="i1">道具1</label><label class="sweep"><input type="checkbox" id="i1x"> 総当たり</label></div><select id="i1"></select><div class="hint" id="i1h"></div></div>
-      <div class="field"><div class="labrow"><label for="i2">道具2</label><label class="sweep"><input type="checkbox" id="i2x"> 総当たり</label></div><select id="i2"></select><div class="hint" id="i2h"></div></div>
+      <div class="field"><div class="labrow"><label for="i1">道具1</label></div><select id="i1"></select><div class="hint" id="i1h"></div></div>
+      <div class="field"><div class="labrow"><label for="i2">道具2</label></div><select id="i2"></select><div class="hint" id="i2h"></div></div>
     </div>
     <p class="effects" id="fx"></p>
     <p class="effects" id="rx"></p>
@@ -248,28 +246,24 @@ td.lbl{font-family:inherit;font-size:13px;color:var(--muted)}
     <div class="xslots" role="group" aria-label="入れ替える欄">
       <button type="button" data-sw="w" aria-pressed="false">武器</button><button type="button" data-sw="a" aria-pressed="false">防具</button><button type="button" data-sw="i1" aria-pressed="false">道具1</button><button type="button" data-sw="i2" aria-pressed="false">道具2</button>
     </div>
-    <p class="guide" style="margin:0">見出し（☆1・大葉など）を押すと、そのまとまりをまとめて切り替えます。</p>
+    <p class="xfix" id="xfix"></p>
     <div class="xslot" id="xsl-w">
-      <p class="xoff" id="xo-w"></p>
       <div class="xbody"><div class="xhead">武器<small>入れ替える</small></div>
-        <div class="cands"><details id="cw"><summary>武器の候補を選ぶ <span></span></summary><div class="cbtn"><button type="button" data-all="1">全部選ぶ</button><button type="button" data-all="0">全部外す</button><button type="button" data-all="game">今のゲームにあるものだけ</button></div><div class="clist"></div></details></div>
+        <div class="cands"><details id="cw"><summary>武器の候補を選ぶ <span></span></summary><div class="cbtn"><button type="button" data-all="1">全部選ぶ</button><button type="button" data-all="0">全部外す</button><button type="button" data-all="game">今のゲームにあるものだけ</button></div><p class="guide cg">見出し（☆1・大葉など）を押すと、そのまとまりをまとめて切り替えます。</p><div class="clist"></div></details></div>
         <div class="xopt"><div class="fixrow"><label><input type="checkbox" id="xsw"> 合成も探す</label>
           <span class="fix" id="xfwb"><span class="fl">片方の素材を固定</span><select id="xfw" aria-label="武器の合成で固定する素材"></select><span class="fl">強化値</span><input id="xfwe" type="number" min="0" inputmode="numeric" placeholder="MAX" aria-label="固定する武器の素材の強化値（空欄ならMAX）"></span></div></div>
       </div>
     </div>
     <div class="xslot" id="xsl-a">
-      <p class="xoff" id="xo-a"></p>
       <div class="xbody"><div class="xhead">防具<small>入れ替える</small></div>
-        <div class="cands"><details id="ca"><summary>防具の候補を選ぶ <span></span></summary><div class="cbtn"><button type="button" data-all="1">全部選ぶ</button><button type="button" data-all="0">全部外す</button><button type="button" data-all="game">今のゲームにあるものだけ</button></div><div class="clist"></div></details></div>
+        <div class="cands"><details id="ca"><summary>防具の候補を選ぶ <span></span></summary><div class="cbtn"><button type="button" data-all="1">全部選ぶ</button><button type="button" data-all="0">全部外す</button><button type="button" data-all="game">今のゲームにあるものだけ</button></div><p class="guide cg">見出し（☆1・大葉など）を押すと、そのまとまりをまとめて切り替えます。</p><div class="clist"></div></details></div>
         <div class="xopt"><div class="fixrow"><label><input type="checkbox" id="xsa"> 合成も探す</label>
           <span class="fix" id="xfab"><span class="fl">片方の素材を固定</span><select id="xfa" aria-label="防具の合成で固定する素材"></select><span class="fl">強化値</span><input id="xfae" type="number" min="0" inputmode="numeric" placeholder="MAX" aria-label="固定する防具の素材の強化値（空欄ならMAX）"></span></div></div>
       </div>
     </div>
     <div class="xslot" id="xsl-i">
-      <p class="xoff" id="xo-i1"></p>
-      <p class="xoff" id="xo-i2"></p>
       <div class="xbody"><div class="xhead" id="xh-i">道具<small>入れ替える</small></div>
-        <div class="cands"><details id="ci"><summary>道具の候補を選ぶ <span></span></summary><div class="cbtn"><button type="button" data-all="1">全部選ぶ</button><button type="button" data-all="0">全部外す</button><button type="button" data-all="game">今のゲームにあるものだけ</button></div><div class="clist"></div><p class="guide" id="ci-note" hidden></p></details></div>
+        <div class="cands"><details id="ci"><summary>道具の候補を選ぶ <span></span></summary><div class="cbtn"><button type="button" data-all="1">全部選ぶ</button><button type="button" data-all="0">全部外す</button><button type="button" data-all="game">今のゲームにあるものだけ</button></div><p class="guide cg">見出し（☆1・大葉など）を押すと、そのまとまりをまとめて切り替えます。</p><div class="clist"></div><p class="guide" id="ci-note" hidden></p></details></div>
       </div>
     </div>
     <div class="xcommon">
@@ -283,7 +277,6 @@ td.lbl{font-family:inherit;font-size:13px;color:var(--muted)}
       <label><input type="checkbox" id="xn4" checked> 4F切捨基準を満たすものだけ</label>
     </div>
     <p class="xcount" id="xc"></p>
-    <p class="xwarn" id="xw" hidden>候補か、総当たりする欄を減らすと短くなります。</p>
     <div class="xrun"><button type="button" id="xgo">探す</button><button type="button" id="xstop" hidden>やめる</button><span class="bar xbar"><i id="xp" style="width:0"></i></span></div>
     <p class="guide" id="xmsg" aria-live="polite"></p>
     <ol class="xres" id="xr"></ol>
