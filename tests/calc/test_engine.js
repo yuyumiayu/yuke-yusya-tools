@@ -170,6 +170,15 @@ console.log(`${total-bad}/${total} rows match`);
   const syn = sp.find(x => x.wParts), plain = sp.find(x => !x.wParts);
   const ok9 = sp.length === 4 && syn && syn.wOre === 4 && syn.wParts.join() === "正宗,ショートソード" && plain && plain.wOre === null && sp.every(x => x.aOre === null);
   console.log(ok9?"OK":"NG", "総当たり 結果に合成鉱（正宗＋ショートソード → 合成鉱4）"); if(!ok9) bad++;
+  // 合成装備のプリセット：候補に足され、強化値はそのまま（祝福を足さない）。結果に名前（wPre）が付く
+  {
+    const pw = synth(w("水龍の剣"),75,w("鉄の斧"),60,0).gear;
+    const sp = {w:{cands:[w("正宗")], presets:[{g:pw, e:71, pre:"水鉄"}]}, a:{fixed:{g:a("ハイランドメイル"), e:60}},
+                i1:{fixed:null}, i2:{fixed:null}, need4:false, top:5};
+    const s = run(sp), r = s.results(), x = r.find(y => y.wPre === "水鉄"), m = r.find(y => y.w === "正宗");
+    const okP = s.total === 2 && x && x.we === 71 && x.wParts.join() === "水龍の剣,鉄の斧" && m && m.wPre === null && m.we === 500;
+    console.log(okP?"OK":"NG", "総当たり 合成装備のプリセット（候補に足す、強化値はそのまま）", s.total, "通り", x && `${x.wPre} +${x.we}`); if(!okP) bad++;
+  }
   // 道具の上下（itemOrder）：同じ点数なら、道具なし・下位互換の道具の組を上に並べる（メンテナーの方針：在庫を減らさない）
   const {itemOrder, itemPairs} = require("../../src/calc/search.js");
   const P = itemPairs({i1:{all:true}, i2:{all:true}, items:I}), {dom, cost} = itemOrder(P);

@@ -14,7 +14,7 @@
 | ツール一覧（入口） | `src/index/` | `dist/index.html` | https://yuyumiayu.github.io/yuke-yusya-tools/ |
 
 - 成長予測のステータス計算は、いったん完成（メンテナー判断）。
-- 各ページの選択内容は localStorage に保存。成長予測は `yuke-calc-v2`（選択と、A・B の装備 `ab`。前の形の `cmp` も読む。レベル別の予測の差の表示 `lvd`）・`yuke-calc-cands`（総当たりの候補）・`yuke-calc-speed`（総当たりの速さの実測）、
+- 各ページの選択内容は localStorage に保存。成長予測は `yuke-calc-v2`（選択と、A・B の装備 `ab`。前の形の `cmp` も読む。レベル別の予測の差の表示 `lvd`）・`yuke-calc-cands`（総当たりの候補）・`yuke-calc-speed`（総当たりの速さの実測）・`yuke-calc-presets`（合成装備のプリセット）、
   強化屋は `yuke-enhance-v1`、装備図鑑は `yuke-catalog-v1`（タブ・絞り込み・タブごとの並べ替え）、欄の折りたたみは全ツール共通で `yuke-fold-v1`（たたんだ欄のキー）。キーを変えると、使っている人の保存内容が消えるので注意。
 
 ## 公開・権利まわり
@@ -85,6 +85,7 @@ python3 scripts/enhance_to_json.py     # raw_enhance.py → data/enhance.json
 - 画面で分かる変更の PR では、更新履歴 `data/changelog.json` の先頭に1行足す（日付はマージする見込みの日、ツールは calc／enhance／catalog、文章は使う人向けに1行）。
   テストや文書、Issue のひな形など、画面に出ない変更は載せない。
 - 計算や仕様を変えたら `docs/仕様.md` とテストも直す。仕様の詳細はこのファイルではなく `docs/仕様.md` に書く。
+- 画面で `confirm()`・`alert()`・`prompt()` を使わない。アーティファクトのプレビューなど sandbox の中では無視される（確認は、ボタンを2回押す形などにする）。
 - メンテナーの判断で決めたことは、`docs/仕様.md` の該当箇所に「（メンテナー判断）」などと残す。
 
 ## 参考
