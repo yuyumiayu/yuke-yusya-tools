@@ -14,7 +14,7 @@
 | ツール一覧（入口） | `src/index/` | `dist/index.html` | https://yuyumiayu.github.io/yuke-yusya-tools/ |
 
 - 成長予測のステータス計算は、いったん完成（メンテナー判断）。
-- 各ページの選択内容は localStorage に保存。成長予測は `yuke-calc-v2`（選択と、A・B の装備 `ab`。前の形の `cmp` も読む。レベル別の予測の差の表示 `lvd`）・`yuke-calc-cands`（総当たりの候補）・`yuke-calc-speed`（総当たりの速さの実測）・`yuke-calc-presets`（合成装備のプリセット）、
+- 各ページの選択内容は localStorage に保存。成長予測は `yuke-calc-v2`（選択と、A・B の装備 `ab`。前の形の `cmp` も読む。レベル別の予測の差の表示 `lvd`、スクショ用画面で選んだもの `ss`）・`yuke-calc-cands`（総当たりの候補）・`yuke-calc-speed`（総当たりの速さの実測）・`yuke-calc-presets`（合成装備のプリセット）、
   強化屋は `yuke-enhance-v1`、装備図鑑は `yuke-catalog-v1`（タブ・絞り込み・タブごとの並べ替え）、欄の折りたたみは全ツール共通で `yuke-fold-v1`（たたんだ欄のキー）。キーを変えると、使っている人の保存内容が消えるので注意。
 
 ## 公開・権利まわり
@@ -46,7 +46,7 @@
 ```
 data/          weapons.json(50) armors.json(41) items.json(46) resonances.json(47) enhance.json(89) notes.json（注釈） targets.json（目標ステータス） changelog.json（更新履歴）  … マスタ
 src/common/    base.css（色・RPGウィンドウ・入力欄など全ツール共通の見た目）, footer.html（非公式の表示・出典・報告先）, back.html（ツール一覧へ戻るリンク。公開ページの絶対URL）, fold.js（`data-fold` を付けた欄を見出しで折りたたむ）, changelog.js（更新履歴を出す）
-src/calc/      成長予測：engine.js（計算）, search.js（総当たり）, ui.js（画面）, sweep-ui.js（総当たりの欄の画面。ui.js が sweepUI(env) で作る）, template.html
+src/calc/      成長予測：engine.js（計算）, search.js（総当たり）, ui.js（画面）, sweep-ui.js（総当たりの欄の画面。ui.js が sweepUI(env) で作る）, shot-ui.js（スクショ用画面。ui.js が shotUI(env) で作る）, template.html
 src/enhance/   強化屋：engine.js（計算）, ui.js（画面とグラフ）, template.html
 src/catalog/   装備図鑑：ui.js（一覧・絞り込み・並べ替え）, template.html
 src/index/     ツール一覧：template.html

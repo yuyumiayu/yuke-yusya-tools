@@ -110,6 +110,7 @@
   function save(){
     const s = {mode};
     sw.saveTo(s);                                             // 総当たりの欄（入れ替える欄・条件）
+    shot.saveTo(s);                                           // スクショ用画面で選んだもの（ss）
     FIELDS.forEach(k=>s[k]=$(k).value);
     ["w","a","ws","as"].forEach(t=>{ if (s[t+"e"] === "" && lastEnh[t] != null) s[t+"e"] = String(lastEnh[t]); });   // 入力中の空欄は直前の値で保存
     // 装備・道具は名前でも保存する（データの行が増減しても選択がずれないように）
@@ -127,6 +128,7 @@
     FIELDS.forEach(k=>{ if(s[k]!==undefined) $(k).value = s[k] === "-1" ? "" : s[k]; });
     ["w","a"].forEach(t=>{ const m = s.mode && s.mode[t]; if (m === "plain" || m === "synth") mode[t] = m; });
     sw.loadFrom(s);
+    shot.loadFrom(s);
     // 前の形（cmp：比較用に残した B。欄は A）も読む
     const ab = s.ab && typeof s.ab === "object" ? s.ab : null;
     sets = {a: ab && snapOK(ab.a) ? ab.a : null, b: ab ? (snapOK(ab.b) ? ab.b : null) : (snapOK(s.cmp) ? s.cmp : null)};
@@ -256,6 +258,7 @@
   }
 
   let cur = null;                                             // 今の選択（総当たりで固定する欄に使う）
+  let abNow = null;                                           // A・B の装備と計算結果（スクショ用画面が使う）
   function render(){
     syncControls();
     const ws = slot("w"), as = slot("a");
@@ -313,6 +316,7 @@
     for (let L=r.start; L<=99; L++){ const s = r.at(L), o = ro && ro.at(L); h += `<tr class="${KEY_LV.has(L)||L===r.start?"key":""}"><td>${L}${L===r.start && L>1 ? "（出発）" : ""}</td>${K.map(k=>`<td>${s[k]}${o ? dif(s[k], o[k]) : ""}</td>`).join("")}</tr>`; }
     $("lv").innerHTML = h;
     const A = sh === "a" ? here : other, B = sh === "a" ? other : here;
+    abNow = {A, B};                                           // スクショ用画面が使う
     renderAB(A, B);
     renderGoals(A.r, B && B.r);
     sw.info();
@@ -331,6 +335,8 @@
   const sw = sweepUI({$, esc, W, A, I, R, LBL, listOf, groupsOf, groupName, isRandom,
     presetsOf: t => presets[t], presetGear, cur: () => cur, render, save, putGear, putItem,
     beforeApply: () => { if (active === "b" && !sets.b) sets.b = snapNow(); }});   // B を選んでいて B がまだないときは、A をコピーした B に入れる
+  // ===== スクショ用画面（shot-ui.js） =====
+  const shot = shotUI({$, esc, TG, ab: () => abNow, save});
 
   // 比較：A・B の切り替え（欄の装備を持ってから、もう一方を欄に入れる）、B を作る（A をコピー／空欄から）、B を消す
   document.querySelectorAll("[data-lvd]").forEach(b => b.addEventListener("click", () => { lvDiff = b.dataset.lvd === "1"; render(); }));
