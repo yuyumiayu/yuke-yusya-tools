@@ -85,6 +85,7 @@ python3 scripts/enhance_to_json.py     # raw_enhance.py → data/enhance.json
 - 画面で分かる変更の PR では、更新履歴 `data/changelog.json` の先頭に1行足す（日付はマージする見込みの日、ツールは calc／enhance／catalog、文章は使う人向けに1行）。
   テストや文書、Issue のひな形など、画面に出ない変更は載せない。
 - 計算や仕様を変えたら `docs/仕様.md` とテストも直す。仕様の詳細はこのファイルではなく `docs/仕様.md` に書く。
+- 画面で `confirm()`・`alert()`・`prompt()` を使わない。アーティファクトのプレビューなど sandbox の中では無視される（確認は、ボタンを2回押す形などにする）。
 - メンテナーの判断で決めたことは、`docs/仕様.md` の該当箇所に「（メンテナー判断）」などと残す。
 
 ## 参考

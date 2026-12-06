@@ -209,9 +209,13 @@
     $(t+"pre").innerHTML = `<option value="">${presets[t].length ? "呼び出す" : "（まだありません）"}</option>` +
       presets[t].map((p, k) => `<option value="${k}"${presetGear(t, p) ? "" : " disabled"}>${esc(p.name)} +${p.e}</option>`).join("");
   }
+  // 削除の1回目を押した状態（押したプリセットの名前）。戻すとボタンは「削除」
+  const delArm = {w:null, a:null}, delTimer = {w:0, a:0};
+  const disarm = t => { clearTimeout(delTimer[t]); delArm[t] = null; $(t+"pdel").textContent = "削除"; $(t+"pdel").classList.remove("arm"); };
   // 欄の合成装備がプリセットと同じなら、そのプリセットを選んだ状態にする。保存は素材が2つそろっているときだけ
   function syncPresets(){
     ["w","a"].forEach(t => {
+      if (delArm[t]) disarm(t);                                  // 欄が変わったら削除の1回目は取り消す
       const s = t === "w" ? cur.ws : cur.as, on = mode[t] === "synth" && !!s.g;
       const k = on ? presets[t].findIndex(p => sameParts(p.parts, s.g.parts) && p.e === s.e) : -1;
       $(t+"pre").value = k < 0 ? "" : String(k);
@@ -602,9 +606,15 @@
       if (k < 0) presets[t].push(p); else presets[t][k] = p;
       savePresets(); $(t+"pn").value = ""; fillPresets(t); fillCands(t); render();
     });
+    // 削除は2回押す（1回目でボタンが「本当に削除」になり、4秒たつか欄が変わると戻る）。
+    // confirm() は使わない：アーティファクトのプレビューなど sandbox の中では無視されて、消せなくなるため
     $(t+"pdel").addEventListener("click", () => {
-      const k = +$(t+"pre").value, p = presets[t][k];
-      if (!p || !confirm(`プリセット「${p.name}」を削除しますか？`)) return;
+      const k = +$(t+"pre").value, p = presets[t][k]; if (!p) return;
+      if (delArm[t] !== p.name){
+        disarm(t); delArm[t] = p.name; $(t+"pdel").textContent = "本当に削除"; $(t+"pdel").classList.add("arm");
+        delTimer[t] = setTimeout(() => disarm(t), 4000); return;
+      }
+      disarm(t);
       presets[t].splice(k, 1); off.pre[t] = off.pre[t].filter(n => n !== p.name);
       savePresets(); saveCands(); fillPresets(t); fillCands(t); render();
     });
