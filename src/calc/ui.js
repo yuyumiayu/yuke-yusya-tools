@@ -27,11 +27,6 @@
   }
   ["w","a"].forEach(t=>{ fill($(t), listOf(t), "なし"); fill($(t+"1"), listOf(t), "選ぶ"); fill($(t+"2"), listOf(t), "選ぶ"); });
   fill($("i1"), I, "なし", true); fill($("i2"), I, "なし", true);
-  // 総当たりの合成で固定する素材の選択（値は名前。保存も名前で持つ）
-  ["w","a"].forEach(t => {
-    $("xf"+t).innerHTML = `<option value="">固定しない</option>` + groupsOf(listOf(t)).map(([n, xs]) => `<optgroup label="${n}">` +
-      xs.map(([x]) => `<option value="${esc(x.name)}">${esc(x.name)}</option>`).join("") + "</optgroup>").join("");
-  });
 
   const pick = id => { const v = $(id).value; return v === "" ? null : (id[0]==="i" ? I : listOf(id))[+v]; };
   const maxOf = x => x && x.max_enhance ? x.max_enhance : 0;
@@ -42,8 +37,8 @@
   // 数字の欄：入力中（フォーカスがある間）は欄に書き戻さない。範囲外なら端の値で計算し、欄から離れたら整える。
   // 空欄のあいだは、打ち直す前（欄に入ったとき）の値で計算し、空欄のまま離れたらその値に戻す
   const lastEnh = {};                                         // 強化値の欄（"w"/"a"/"ws"/"as"）の最後に使った値
-  let editing = null, beforeEnh = {}, beforeXlv = 50;
-  document.addEventListener("focusin", e => { editing = e.target; beforeEnh = {...lastEnh}; beforeXlv = xlvLast; });
+  let editing = null, beforeEnh = {};
+  document.addEventListener("focusin", e => { editing = e.target; beforeEnh = {...lastEnh}; });
   function clampEnh(t){
     const inp = $(t+"e"), mx = maxFor(t);
     let v = parseInt(inp.value,10); if (isNaN(v)) v = (inp === editing ? beforeEnh[t] : lastEnh[t]) ?? 0;
@@ -89,39 +84,34 @@
       return {g, e};
     }
     const s = synthOf(t), e = clampEnh(t+"s");
+    // 合成の結果は「☆4 +71」の1行だけ出し（上限に届いていないときだけ「（最大 +71）」を添える）、合成鉱・時間・金額は「合成の費用と時間」に折りたたむ（2026-12、メンテナー判断）。
+    // 開いた状態が描き直しで閉じないように、折りたたみの枠は書き換えず、中身だけ入れ替える
+    $(t+"srd").hidden = !s;
     if (!s){
-      $(t+"sr").innerHTML = "素材を2つ選ぶと合成結果が出ます。";
+      $(t+"sr").textContent = "素材を2つ選ぶと合成結果が出ます。";
       $(t+"h").textContent = "";
       return {g:null, e:0};
     }
     const mx = s.enh + BLESS_MAX;
-    $(t+"sr").innerHTML =
-      `<span class="big">☆${s.gear.rarity} +${e}</span>` +
-      `<dl><dt>強化値</dt><dd>+${e}${e >= mx ? "（MAX）" : `（最大 +${mx}）`}</dd>` +
-      `<dt>合成鉱</dt><dd>合成鉱${s.ore}以上</dd>` +
+    $(t+"sr").innerHTML = `<span class="big">☆${s.gear.rarity} +${e}</span>${e >= mx ? "" : `<span class="mx">（最大 +${mx}）</span>`}`;
+    $(t+"srl").innerHTML = `<dt>合成鉱</dt><dd>合成鉱${s.ore}以上</dd>` +
       `<dt>合成時間</dt><dd>${duration(s.minutes)}（素材が強化値MAXのとき）</dd>` +
-      `<dt>合成金額</dt><dd>${s.cost.toLocaleString("ja-JP")}G（同上）</dd></dl>`;
+      `<dt>合成金額</dt><dd>${s.cost.toLocaleString("ja-JP")}G（同上）</dd>`;
     $(t+"h").textContent = gearHint(s.gear, main);
     return {g: s.gear, e};
   }
 
-  let xlvLast = 50;                                           // 並べ替えのレベル（1〜99）。空欄なら打ち直す前の値
-  const xlvVal = () => { const v = parseInt($("xlv").value,10);
-    xlvLast = isNaN(v) ? ($("xlv") === editing ? beforeXlv : xlvLast) : Math.max(1, Math.min(99, v)); return xlvLast; };
   const FIELDS = ["w","we","a","ae","i1","i2","w1","w2","wse","a1","a2","ase"];
   const PICKS = ["w","a","i1","i2","w1","w2","a1","a2"];
   const listFor = k => k[0]==="i" ? I : listOf(k);
   // 名前で保存する前の保存内容は、道具を番号で持っている。その並びは、グミ・キャンディを戻した今の並びと同じ。
   // 道具の行を途中に足したり消したりするときは、ここを前の並び（今の46件）のまま残す
   const OLD_ITEMS = I.map(g=>g.name);
-  const SWEEP = ["w","a","i1","i2"];
   function save(){
-    const s = {mode, sweep:SWEEP.filter(k=>$(k+"x").checked), xs:$("xs").value, xlv:$("xlv").value, xn4:$("xn4").checked,
-               xsw:$("xsw").checked, xsa:$("xsa").checked, xcap:$("xcap").value,
-               xfw:$("xfw").value, xfwe:$("xfwe").value, xfa:$("xfa").value, xfae:$("xfae").value};
+    const s = {mode};
+    sw.saveTo(s);                                             // 総当たりの欄（入れ替える欄・条件）
     FIELDS.forEach(k=>s[k]=$(k).value);
     ["w","a","ws","as"].forEach(t=>{ if (s[t+"e"] === "" && lastEnh[t] != null) s[t+"e"] = String(lastEnh[t]); });   // 入力中の空欄は直前の値で保存
-    s.xlv = String(xlvVal());
     // 装備・道具は名前でも保存する（データの行が増減しても選択がずれないように）
     s.names = {}; PICKS.forEach(k=>{ const g = pick(k); s.names[k] = g ? g.name : ""; });
     s.ab = {a:sets.a, b:sets.b, on:active};                   // A・B の装備と、選んでいる方（欄に出ているのは選んでいる方）
@@ -136,17 +126,7 @@
     else ["i1","i2"].forEach(k=>{ if (s[k]) s[k] = String(I.findIndex(g=>g.name===OLD_ITEMS[+s[k]])); });
     FIELDS.forEach(k=>{ if(s[k]!==undefined) $(k).value = s[k] === "-1" ? "" : s[k]; });
     ["w","a"].forEach(t=>{ const m = s.mode && s.mode[t]; if (m === "plain" || m === "synth") mode[t] = m; });
-    if (Array.isArray(s.sweep)) SWEEP.forEach(k=>$(k+"x").checked = s.sweep.includes(k));
-    // 選択肢の欄は、選択肢にある値だけ入れる
-    const setSel = (id, v) => { if ([...$(id).options].some(o => o.value === v)) $(id).value = v; };
-    if (s.xs) setSel("xs", s.xs);
-    if (s.xlv) $("xlv").value = s.xlv;
-    if (s.xn4 !== undefined) $("xn4").checked = s.xn4;
-    if (s.xsw !== undefined) $("xsw").checked = s.xsw;
-    if (s.xsa !== undefined) $("xsa").checked = s.xsa;
-    if (s.xcap) setSel("xcap", s.xcap);
-    ["xfw","xfa"].forEach(k => { if (typeof s[k] === "string") setSel(k, s[k]); });
-    ["xfwe","xfae"].forEach(k => { if (s[k] !== undefined) $(k).value = s[k]; });
+    sw.loadFrom(s);
     // 前の形（cmp：比較用に残した B。欄は A）も読む
     const ab = s.ab && typeof s.ab === "object" ? s.ab : null;
     sets = {a: ab && snapOK(ab.a) ? ab.a : null, b: ab ? (snapOK(ab.b) ? ab.b : null) : (snapOK(s.cmp) ? s.cmp : null)};
@@ -335,7 +315,7 @@
     const A = sh === "a" ? here : other, B = sh === "a" ? other : here;
     renderAB(A, B);
     renderGoals(A.r, B && B.r);
-    sweepInfo();
+    sw.info();
     save();
   }
 
@@ -347,241 +327,10 @@
   document.querySelectorAll("[data-slot]").forEach(b=>b.addEventListener("click",()=>{ mode[b.dataset.slot] = b.dataset.mode; render(); }));
   FIELDS.forEach(id=>$(id).addEventListener(/e$/.test(id) ? "input" : "change", render));
   FIELDS.filter(id=>/e$/.test(id)).forEach(id=>$(id).addEventListener("focusout", () => { editing = null; render(); }));
-  // ===== 総当たり =====
-  const CK = "yuke-calc-cands";                               // 候補から外した装備・道具の名前と、指定した強化値（enh）
-  const CL = {w:W, a:A, i:I.filter(x => !isRandom(x))};
-  const rnd = I.filter(isRandom).map(x => x.name);
-  $("ci-note").hidden = !rnd.length;
-  $("ci-note").textContent = `${rnd.join("・")}は効果がランダムなので入れていません。`;
-  // 保存内容は形を確かめてから使う（こわれた部分は初めの状態に戻す。強化値は0以上の整数だけ）
-  const strs = v => Array.isArray(v) ? v.filter(x => typeof x === "string") : [];
-  const enhs = v => Object.fromEntries(Object.entries(v && typeof v === "object" ? v : {}).filter(([, x]) => Number.isInteger(x) && x >= 0));
-  let off = {w:[], a:[], i:[], enh:{w:{}, a:{}}, pre:{w:[], a:[]}};     // pre：候補から外したプリセットの名前
-  try{ const s = JSON.parse(localStorage.getItem(CK) || "{}") || {}, p = s.pre && typeof s.pre === "object" ? s.pre : {};
-    off = {w:strs(s.w), a:strs(s.a), i:strs(s.i), enh:{w:enhs(s.enh && s.enh.w), a:enhs(s.enh && s.enh.a)}, pre:{w:strs(p.w), a:strs(p.a)}}; }catch(e){}
-  const candsOf = t => CL[t].filter(x => !off[t].includes(x.name));
-  const PRE_G = "プリセット";                                  // 候補の一覧のまとまりの名前
-  const presetsOf = t => t === "i" ? [] : presets[t];
-  const presetsOn = t => presetsOf(t).filter(p => !off.pre[t].includes(p.name)).map(p => presetGear(t, p)).filter(Boolean);
-  const saveCands = () => { try{ localStorage.setItem(CK, JSON.stringify(off)); }catch(e){} };
-  function fillCands(t){
-    // 合成装備のプリセットは一番上のまとまり。強化値は保存した値のまま（欄はない）
-    const pre = presetsOf(t).length ? `<b data-g="${PRE_G}" role="button" tabindex="0">${PRE_G}</b>` + presetsOf(t).map(p =>
-      `<label class="pre"><input type="checkbox" data-pre="${esc(p.name)}"${off.pre[t].includes(p.name) ? "" : " checked"}${presetGear(t, p) ? "" : " disabled"}> ${esc(p.name)} +${p.e}</label>`).join("") : "";
-    $("c"+t).querySelector(".clist").innerHTML = pre + groupsOf(CL[t], t === "i").map(([n, xs]) => `<b data-g="${n}" role="button" tabindex="0">${n}</b>` +
-      xs.map(([x]) => {
-        const ck = `<label><input type="checkbox" value="${esc(x.name)}"${off[t].includes(x.name) ? "" : " checked"}> ${esc(x.name)}</label>`;
-        if (t === "i") return ck;
-        // 武器・防具：強化値の欄。空欄なら強化値MAX
-        const v = off.enh[t][x.name], mx = x.max_enhance || 0;
-        return `<div class="crow">${ck}<input type="number" class="cenh" min="0" max="${mx}" inputmode="numeric" data-n="${esc(x.name)}" placeholder="MAX" value="${v == null ? "" : v}" aria-label="${esc(x.name)}の強化値（空欄なら上限+${mx}）" title="空欄なら上限+${mx}"></div>`;
-      }).join("")).join("");
-  }
-  ["w","a","i"].forEach(t => {
-    fillCands(t);
-    const box = $("c"+t);
-    box.querySelector(".clist").addEventListener("change", e => {
-      if (e.target.classList.contains("cenh")){                // 強化値：上限を超えたら上限に、空欄なら指定なし（MAX）
-        const n = e.target.dataset.n, mx = +e.target.max, v = parseInt(e.target.value, 10);
-        if (isNaN(v)){ delete off.enh[t][n]; e.target.value = ""; }
-        else { off.enh[t][n] = Math.max(0, Math.min(mx, v)); e.target.value = off.enh[t][n]; }
-        saveCands(); return;
-      }
-      if (e.target.dataset.pre != null){                       // プリセット
-        const n = e.target.dataset.pre; off.pre[t] = off.pre[t].filter(x => x !== n); if (!e.target.checked) off.pre[t].push(n);
-        saveCands(); sweepInfo(); return;
-      }
-      const n = e.target.value; off[t] = off[t].filter(x => x !== n); if (!e.target.checked) off[t].push(n);
-      saveCands(); sweepInfo();
-    });
-    // まとまりの見出し（☆1・大葉など）：そのまとまりが全部入っていれば全部外し、そうでなければ全部入れる
-    const toggleGroup = g => {
-      if (g === PRE_G){
-        const names = presetsOf(t).map(p => p.name), allOn = names.every(n => !off.pre[t].includes(n));
-        off.pre[t] = allOn ? names : []; saveCands(); fillCands(t); sweepInfo(); return;
-      }
-      const names = CL[t].filter(x => groupName(x, t === "i") === g).map(x => x.name);
-      const allOn = names.every(n => !off[t].includes(n));
-      off[t] = off[t].filter(n => !names.includes(n)); if (allOn) off[t].push(...names);
-      saveCands(); fillCands(t); sweepInfo();
-    };
-    box.querySelector(".clist").addEventListener("click", e => { const b = e.target.closest("b[data-g]"); if (b) toggleGroup(b.dataset.g); });
-    box.querySelector(".clist").addEventListener("keydown", e => { const b = e.target.closest("b[data-g]"); if (b && (e.key === "Enter" || e.key === " ")){ e.preventDefault(); toggleGroup(b.dataset.g); } });
-    box.querySelectorAll("[data-all]").forEach(b => b.addEventListener("click", () => {
-      // 全部選ぶ／全部外す／今のゲームにあるものだけ（in_game が false のものを外す）
-      const v = b.dataset.all;
-      off[t] = v === "1" ? [] : v === "game" ? CL[t].filter(x => x.in_game === false).map(x => x.name) : CL[t].map(x => x.name);
-      if (t !== "i") off.pre[t] = v === "0" ? presetsOf(t).map(p => p.name) : [];   // プリセットは手持ちなので「今のゲームにある」
-      saveCands(); fillCands(t); sweepInfo();
-    }));
-  });
-
-  function spec(){
-    const x = k => $(k+"x").checked, cap = +$("xcap").value;
-    const s = {
-      w: x("w") ? {cands:candsOf("w"), synth:$("xsw").checked ? {cap, pin:pinOf("w")} : null, enh:off.enh.w, presets:presetsOn("w")} : {fixed:{g:cur.ws.g, e:cur.ws.e}},
-      a: x("a") ? {cands:candsOf("a"), synth:$("xsa").checked ? {cap, pin:pinOf("a")} : null, enh:off.enh.a, presets:presetsOn("a")} : {fixed:{g:cur.as.g, e:cur.as.e}},
-      i1: x("i1") ? {all:true} : {fixed:cur.i1},
-      i2: x("i2") ? {all:true} : {fixed:cur.i2},
-      items: candsOf("i"),
-      sort: $("xs").value === "forest" ? {by:"forest"} : {by:"stat", key:$("xs").value, lv:xlvVal()},
-      need4: $("xn4").checked, top: 30,
-    };
-    const nP = itemPairs(s).length, nW = slotList(s.w).length, nA = slotList(s.a).length;
-    return {s, nW, nA, nP, total: nW * nA * nP, any: SWEEP.some(x)};
-  }
-  const nWorkers = Math.max(1, Math.min(navigator.hardwareConcurrency || 2, 8));
-  // 1通りあたりの秒数。前に回したときの実測（この端末・ブラウザ）があればそれを使う。なければ 11µs を並列数で割る
-  const SK = "yuke-calc-speed";
-  const LONG_SEC = 30;                                        // これ以上かかりそうなら注意を出す
-  const perCombo = () => { try{ const v = +localStorage.getItem(SK); if (v > 0) return v; }catch(e){} return 11e-6 / nWorkers; };
-  // 短い実行は Worker の起動時間が大きく効いて遅めに出るので、2秒以上かかったときだけ覚える
-  const learnSpeed = (total, ms) => { if (total > 0 && ms >= 2000) try{ localStorage.setItem(SK, String(ms / 1000 / total)); }catch(e){} };
-  let running = null;
-  // 合成で片方の素材を固定：選んだ素材と強化値（空欄ならMAX、上限まで）。固定しないなら null
-  function pinOf(t){
-    const g = listOf(t).find(x => x.name === $("xf"+t).value);
-    if (!g) return null;
-    const v = parseInt($("xf"+t+"e").value, 10), mx = g.max_enhance || 0;
-    return {g, e: isNaN(v) ? mx : Math.max(0, Math.min(mx, v))};
-  }
-  function sweepInfo(){
-    if (!cur) return;
-    // 固定の欄：合成を探すときだけ使える。組める相方がいなければ知らせる
-    const fm = [];
-    ["w","a"].forEach(t => {
-      const on = $(t+"x").checked && $("xs"+t).checked, pin = pinOf(t);
-      $("xf"+t+"b").classList.toggle("off", !$("xs"+t).checked);
-      const g = listOf(t).find(x => x.name === $("xf"+t).value);
-      $("xf"+t+"e").max = g ? g.max_enhance || 0 : "";
-      if (on && pin && !candsOf(t).some(c => c.name !== pin.g.name && pin.g.rarity + c.rarity <= +$("xcap").value))
-        fm.push(`固定した${pin.g.name}（☆${pin.g.rarity}）と組める${t === "w" ? "武器" : "防具"}が候補にありません。合計レア度の上限を上げるか、候補を見直してください。`);
-    });
-    $("xfm").hidden = !fm.length; $("xfm").textContent = fm.join(" ");
-    SWEEP.forEach(k => $(k).closest(".field").classList.toggle("on", $(k+"x").checked));
-    // 入れ替える欄のボタンと、欄ごとのまとまり（入れ替えない欄は、何で固定されるかを1行で出す）
-    const on = k => $(k+"x").checked;
-    document.querySelectorAll("[data-sw]").forEach(b => b.setAttribute("aria-pressed", on(b.dataset.sw)));
-    const gearTxt = s => s.g ? `${esc(s.g.name)} +${s.e}` : "なし";
-    [["w", "武器", gearTxt(cur.ws)], ["a", "防具", gearTxt(cur.as)]].forEach(([k, L, txt]) => {
-      $("xo-"+k).hidden = on(k); $("xo-"+k).innerHTML = `${L}　入れ替えない：<b>${txt}</b> のまま`;
-      $("xsl-"+k).querySelector(".xbody").hidden = !on(k);
-    });
-    [["i1", "道具1"], ["i2", "道具2"]].forEach(([k, L]) => {
-      $("xo-"+k).hidden = on(k); $("xo-"+k).innerHTML = `${L}　入れ替えない：<b>${cur[k] ? esc(cur[k].name) : "なし"}</b> のまま`;
-    });
-    $("xsl-i").querySelector(".xbody").hidden = !on("i1") && !on("i2");
-    $("xh-i").firstChild.textContent = on("i1") && on("i2") ? "道具1・道具2" : on("i1") ? "道具1" : "道具2";
-    $("xsyn").hidden = !((on("w") && $("xsw").checked) || (on("a") && $("xsa").checked));   // 合計レア度の上限は合成を探すときだけ
-    ["w","a","i"].forEach(t => $("c"+t).querySelector("summary span").textContent = `${candsOf(t).length + (t === "i" ? 0 : presetsOn(t).length)}/${CL[t].length + presetsOf(t).length}`);
-    $("xlvl").hidden = $("xs").value === "forest";
-    if (running) return;
-    const p = spec(), n = v => v.toLocaleString("ja-JP");
-    if (!p.any){ $("xc").textContent = "入れ替える欄を選んでください。"; $("xc").classList.remove("long"); $("xw").hidden = true; $("xgo").disabled = true; return; }
-    const sec = p.total * perCombo();
-    const est = sec < 1 ? "1秒未満" : sec < 90 ? `約${Math.ceil(sec)}秒` : `約${Math.ceil(sec/60)}分`;
-    const long = sec >= LONG_SEC;
-    $("xc").textContent = `${long ? "⚠ " : ""}武器 ${n(p.nW)} × 防具 ${n(p.nA)} × 道具 ${n(p.nP)} ＝ ${n(p.total)}通り（目安 ${est}）`;
-    $("xc").classList.toggle("long", long); $("xw").hidden = !long;
-    $("xgo").disabled = p.total === 0;
-  }
-
-  function showResults(list, sp){
-    const byForest = sp.sort.by === "forest";
-    $("xr").innerHTML = list.map((x, k) => {
-      const v = byForest ? `${x.score}点` : x.key[0];
-      const it = x.items.filter(Boolean).join("・") || "道具なし";
-      const syn = [x.wParts && !x.wPre && "武器は合成", x.aParts && !x.aPre && "防具は合成"].filter(Boolean).join("・");
-      // プリセットは名前で出す（名前が素材名でなければ素材も添える）。もう作ってあるので合成鉱は出さない
-      const pre = [["武器", x.wPre, x.wParts], ["防具", x.aPre, x.aParts]].filter(([, n]) => n)
-        .map(([L, n, ps]) => n === ps.join("＋") ? `${L}はプリセット` : `${L}はプリセット（${ps.join("＋")}）`).join("・");
-      const sub = [it, syn && `${syn}（祝福+${BLESS_MAX}込み）`, pre, x.res.length ? "共鳴：" + x.res.join("・") : "", x.start > 1 ? `出発Lv${x.start}` : ""].filter(Boolean).join(" ／ ");
-      const s = x.lv14;
-      const ore = n => n ? ` <span class="ore">合成鉱${n}</span>` : "";
-      return `<li><span class="v">${v}</span><span>${esc(x.wPre || x.w || "武器なし")} +${x.we}${x.wPre ? "" : ore(x.wOre)} ／ ${esc(x.aPre || x.a || "防具なし")} +${x.ae}${x.aPre ? "" : ore(x.aOre)}` +
-        `<small>${esc(sub)}</small><small>Lv14 HP${s.hp} 攻${s.atk} 防${s.def}${byForest ? "" : ` ／ Lv${sp.sort.lv} ${LBL[sp.sort.key]}${x.key[0]}`}</small></span>` +
-        `<button type="button" data-k="${k}">反映</button></li>`;
-    }).join("");
-    $("xr").onclick = e => {
-      const b = e.target.closest("button[data-k]"); if (!b) return;
-      const x = list[+b.dataset.k];
-      if (active === "b" && !sets.b) sets.b = snapNow();          // B を選んでいて B がまだないときは、A をコピーした B に入れる
-      // 合成の結果は、素材2つと合成後の強化値（祝福+3込み）を入れる
-      const put = (t, name, e, parts) => putGear(t, parts ? {parts, e} : name ? {name, e} : null);
-      if ($("wx").checked) put("w", x.w, x.we, x.wParts);
-      if ($("ax").checked) put("a", x.a, x.ae, x.aParts);
-      ["i1","i2"].forEach((k, j) => { if ($(k+"x").checked) putItem(k, x.items[j]); });
-      render();
-      $("h-eq").scrollIntoView({behavior:"smooth"});
-    };
-  }
-
-  function finish(lists, sp, t0, stopped){
-    const list = mergeResults(lists, sp.top);
-    if (!stopped) learnSpeed(running && running.total, Date.now() - t0);
-    showResults(list, sp);
-    $("xmsg").textContent = (stopped ? "途中でやめました。ここまでの上位です。" : "") +
-      (list.length ? "" : "条件に合う組み合わせがありません。");
-    stopRun();
-  }
-  function stopRun(){
-    if (running && running.workers) running.workers.forEach(w => w.terminate());
-    if (running && running.timer) clearTimeout(running.timer);
-    running = null; $("xgo").hidden = false; $("xstop").hidden = true; sweepInfo();
-  }
-  function progress(done, total){ $("xp").style.width = (total ? done / total * 100 : 100) + "%"; }
-
-  // 画面側で少しずつ回す（Worker が使えないときの予備）
-  function runHere(sp, t0){
-    const s = makeSearch(sp, R);
-    const tick = () => {
-      if (!running) return;
-      const fin = s.step(20000); progress(s.done, s.total);
-      if (fin) finish([s.results()], sp, t0); else running.timer = setTimeout(tick, 0);
-    };
-    running.partial = () => [s.results()];
-    tick();
-  }
-  function run(){
-    const p = spec(); if (!p.any || !p.total) return;
-    const sp = p.s, t0 = Date.now();
-    running = {total:p.total}; $("xgo").hidden = true; $("xstop").hidden = false; $("xr").innerHTML = ""; progress(0, 1);
-    $("xmsg").textContent = "探しています…";
-    let url;
-    try{
-      url = URL.createObjectURL(new Blob([$("core").textContent], {type:"text/javascript"}));
-      running.workers = [...Array(nWorkers)].map(() => new Worker(url));
-    }catch(e){ running.workers = null; }
-    if (!running.workers){ runHere(sp, t0); return; }
-    const done = Array(nWorkers).fill(0), lists = Array(nWorkers).fill(null).map(() => []);
-    let fin = 0, got = false;
-    running.workers.forEach((w, k) => {
-      w.onmessage = e => {
-        got = true;
-        done[k] = e.data.done;
-        progress(done.reduce((a,b)=>a+b,0), p.total);
-        lists[k] = e.data.results;                            // 途中経過の上位も毎回届く（「やめる」用）
-        if (e.data.type === "done" && ++fin === nWorkers) finish(lists, sp, t0);
-      };
-      w.onerror = () => { if (!got && running && running.workers){ running.workers.forEach(x => x.terminate()); running.workers = null; runHere(sp, t0); } };
-      w.postMessage({spec:{...sp, shard:k, shards:nWorkers}, R});
-    });
-    running.partial = () => lists;
-  }
-  $("xgo").addEventListener("click", run);
-  $("xstop").addEventListener("click", () => { if (running) finish(running.partial ? running.partial() : [], spec().s, 0, true); });
-  // 入れ替える欄：そうびの「総当たり」のチェックと、総当たりの欄のボタンは同じもの
-  SWEEP.forEach(k => $(k+"x").addEventListener("change", render));
-  document.querySelectorAll("[data-sw]").forEach(b => b.addEventListener("click", () => {
-    const k = b.dataset.sw; $(k+"x").checked = !$(k+"x").checked; render();
-  }));
-  ["xs","xlv","xn4","xsw","xsa","xcap","xfw","xfa"].forEach(id => $(id).addEventListener(id === "xlv" ? "input" : "change", () => { sweepInfo(); save(); }));
-  // 固定する素材の強化値：欄から離れたら、空欄はそのまま（MAX）、数字は 0〜上限にそろえる
-  ["xfwe","xfae"].forEach(id => $(id).addEventListener("change", () => {
-    const v = parseInt($(id).value, 10), mx = +$(id).max || 0;
-    $(id).value = isNaN(v) ? "" : Math.max(0, Math.min(mx, v)); sweepInfo(); save();
-  }));
-  $("xlv").addEventListener("focusout", () => { editing = null; $("xlv").value = xlvVal(); save(); });
+  // ===== 総当たり（sweep-ui.js） =====
+  const sw = sweepUI({$, esc, W, A, I, R, LBL, listOf, groupsOf, groupName, isRandom,
+    presetsOf: t => presets[t], presetGear, cur: () => cur, render, save, putGear, putItem,
+    beforeApply: () => { if (active === "b" && !sets.b) sets.b = snapNow(); }});   // B を選んでいて B がまだないときは、A をコピーした B に入れる
 
   // 比較：A・B の切り替え（欄の装備を持ってから、もう一方を欄に入れる）、B を作る（A をコピー／空欄から）、B を消す
   document.querySelectorAll("[data-lvd]").forEach(b => b.addEventListener("click", () => { lvDiff = b.dataset.lvd === "1"; render(); }));
@@ -604,7 +353,7 @@
       const name = $(t+"pn").value.trim().slice(0, 40) || s.g.name, p = {name, parts:[...s.g.parts], e:s.e};
       const k = presets[t].findIndex(x => x.name === name);
       if (k < 0) presets[t].push(p); else presets[t][k] = p;
-      savePresets(); $(t+"pn").value = ""; fillPresets(t); fillCands(t); render();
+      savePresets(); $(t+"pn").value = ""; fillPresets(t); sw.fillCands(t); render();
     });
     // 削除は2回押す（1回目でボタンが「本当に削除」になり、4秒たつか欄が変わると戻る）。
     // confirm() は使わない：アーティファクトのプレビューなど sandbox の中では無視されて、消せなくなるため
@@ -615,8 +364,8 @@
         delTimer[t] = setTimeout(() => disarm(t), 4000); return;
       }
       disarm(t);
-      presets[t].splice(k, 1); off.pre[t] = off.pre[t].filter(n => n !== p.name);
-      savePresets(); saveCands(); fillPresets(t); fillCands(t); render();
+      presets[t].splice(k, 1); sw.dropPreset(t, p.name);
+      savePresets(); fillPresets(t); render();
     });
   });
   $("mkB0").addEventListener("click", () => { sets.b = {w:null, a:null, i:[null, null]}; putSet(sets.b); render(); });

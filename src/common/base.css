@@ -47,8 +47,10 @@ select:focus-visible,input:focus-visible,button:focus-visible,summary:focus-visi
 .seg button[aria-checked=true],.seg button[aria-pressed=true]{background:var(--line);color:var(--win)}
 .mat{margin:8px 0 0}
 .mat>label{font-size:12.5px}
-.synres{margin-top:10px;border:2px dashed var(--muted);border-radius:6px;padding:8px 10px;font-size:13px;line-height:1.75}
+.synres{margin-top:10px;font-size:13px;line-height:1.75}
 .synres .big{font-family:"DotGothic16",monospace;font-size:20px;color:var(--gold)}
+.synres .mx{color:var(--muted);margin-left:4px}
+.synres summary{cursor:pointer;color:var(--muted);font-size:12.5px}
 .synres dl{display:grid;grid-template-columns:auto 1fr;gap:0 12px;margin:4px 0 0}
 .synres dt{color:var(--muted)} .synres dd{margin:0}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
