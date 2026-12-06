@@ -84,18 +84,19 @@
       return {g, e};
     }
     const s = synthOf(t), e = clampEnh(t+"s");
+    // 合成の結果は「☆4 +71（MAX）」の1行だけ出し、合成鉱・時間・金額は「合成の費用と時間」に折りたたむ（2026-12、メンテナー判断）。
+    // 開いた状態が描き直しで閉じないように、折りたたみの枠は書き換えず、中身だけ入れ替える
+    $(t+"srd").hidden = !s;
     if (!s){
-      $(t+"sr").innerHTML = "素材を2つ選ぶと合成結果が出ます。";
+      $(t+"sr").textContent = "素材を2つ選ぶと合成結果が出ます。";
       $(t+"h").textContent = "";
       return {g:null, e:0};
     }
     const mx = s.enh + BLESS_MAX;
-    $(t+"sr").innerHTML =
-      `<span class="big">☆${s.gear.rarity} +${e}</span>` +
-      `<dl><dt>強化値</dt><dd>+${e}${e >= mx ? "（MAX）" : `（最大 +${mx}）`}</dd>` +
-      `<dt>合成鉱</dt><dd>合成鉱${s.ore}以上</dd>` +
+    $(t+"sr").innerHTML = `<span class="big">☆${s.gear.rarity} +${e}</span><span class="mx">${e >= mx ? "（MAX）" : `（最大 +${mx}）`}</span>`;
+    $(t+"srl").innerHTML = `<dt>合成鉱</dt><dd>合成鉱${s.ore}以上</dd>` +
       `<dt>合成時間</dt><dd>${duration(s.minutes)}（素材が強化値MAXのとき）</dd>` +
-      `<dt>合成金額</dt><dd>${s.cost.toLocaleString("ja-JP")}G（同上）</dd></dl>`;
+      `<dt>合成金額</dt><dd>${s.cost.toLocaleString("ja-JP")}G（同上）</dd>`;
     $(t+"h").textContent = gearHint(s.gear, main);
     return {g: s.gear, e};
   }

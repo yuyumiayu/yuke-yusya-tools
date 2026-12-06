@@ -163,6 +163,9 @@ td.lbl{font-family:inherit;font-size:13px;color:var(--muted)}
 @media (max-width:520px){ .cmpgrid{gap:6px} .cset{padding:8px} .cset .cs .n{font-size:32px} .cset ul{font-size:12px} }
 /* 目標ステータス（森の欄の下） */
 .rcol{display:grid;gap:18px;align-content:start;min-width:0}
+/* ダンジョン別：鍛錬の森の見出しと、目標との区切り */
+.dsub{font-family:"DotGothic16",sans-serif;font-weight:400;font-size:15px;color:var(--text);margin:2px 0 0}
+.dsep{border-top:1px dashed #ffffff33;margin:14px 0 10px}
 .gt+.gt{margin-top:14px}
 .gt h3{font-weight:400;font-size:15px;color:var(--text);margin:0 0 4px}
 .gt h3 span{font-family:"DotGothic16",monospace;font-size:13px;color:var(--muted);margin-left:8px}
@@ -194,7 +197,7 @@ td.lbl{font-family:inherit;font-size:13px;color:var(--muted)}
         <div class="mat"><label for="w1">素材1</label><select id="w1"></select></div>
         <div class="mat"><label for="w2">素材2</label><select id="w2"></select></div>
         <div class="mat"><label for="wse">合成後の強化値（神の祝福込み）</label><div class="enh"><button type="button" data-t="ws" data-d="-1" aria-label="合成した武器の強化値を1下げる">−1</button><input id="wse" type="number" min="0" inputmode="numeric"><button type="button" data-t="ws" data-d="1" aria-label="合成した武器の強化値を1上げる">+1</button><button type="button" class="max" data-t="ws" data-d="max">MAX</button></div></div>
-        <div class="synres" id="wsr" aria-live="polite"></div>
+        <div class="synres"><div id="wsr" aria-live="polite"></div><details id="wsrd" hidden><summary>合成の費用と時間</summary><dl id="wsrl"></dl></details></div>
         <div class="mat prow"><input id="wpn" type="text" maxlength="40" autocomplete="off" aria-label="武器のプリセットの名前"><button type="button" id="wpsave">プリセットに保存</button></div>
       </div>
       <div class="hint" id="wh"></div>
@@ -208,7 +211,7 @@ td.lbl{font-family:inherit;font-size:13px;color:var(--muted)}
         <div class="mat"><label for="a1">素材1</label><select id="a1"></select></div>
         <div class="mat"><label for="a2">素材2</label><select id="a2"></select></div>
         <div class="mat"><label for="ase">合成後の強化値（神の祝福込み）</label><div class="enh"><button type="button" data-t="as" data-d="-1" aria-label="合成した防具の強化値を1下げる">−1</button><input id="ase" type="number" min="0" inputmode="numeric"><button type="button" data-t="as" data-d="1" aria-label="合成した防具の強化値を1上げる">+1</button><button type="button" class="max" data-t="as" data-d="max">MAX</button></div></div>
-        <div class="synres" id="asr" aria-live="polite"></div>
+        <div class="synres"><div id="asr" aria-live="polite"></div><details id="asrd" hidden><summary>合成の費用と時間</summary><dl id="asrl"></dl></details></div>
         <div class="mat prow"><input id="apn" type="text" maxlength="40" autocomplete="off" aria-label="防具のプリセットの名前"><button type="button" id="apsave">プリセットに保存</button></div>
       </div>
       <div class="hint" id="ah"></div>
@@ -226,7 +229,8 @@ td.lbl{font-family:inherit;font-size:13px;color:var(--muted)}
 
   <div class="rcol">
   <section class="win" aria-labelledby="h-f">
-    <h2 id="h-f">鍛錬の森 4F点数</h2>
+    <h2 id="h-f">ダンジョン別</h2>
+    <h3 class="dsub">鍛錬の森 4F</h3>
     <div class="score" id="sc"><span class="n" id="scn">0</span><span class="of">/ 99</span></div>
     <p class="vsb" id="vsb" hidden></p>
     <p class="cut" id="c4"></p>
@@ -237,12 +241,10 @@ td.lbl{font-family:inherit;font-size:13px;color:var(--muted)}
       <ul class="crit" id="crit"></ul>
     </details>
     <p class="guide">目安：40点未満は死亡率2%以上、50点前後で1%前後。</p>
+    <!-- 目標ステータス（data/targets.json）。鍛錬の森の下に並べる。目標が増えたら1つの表にまとめる（docs/仕様.md） -->
+    <div id="goal"><div class="dsep"></div><div id="goals"></div></div>
   </section>
 
-  <section class="win" aria-labelledby="h-g" id="goal" data-fold="calc-goal">
-    <h2 id="h-g">目標ステータス</h2>
-    <div id="goals"></div>
-  </section>
   </div>
 
   <section class="win span" aria-labelledby="h-c" id="cmp" data-fold="calc-cmp" hidden>
