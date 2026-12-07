@@ -44,7 +44,7 @@
 ## 構成とコマンド
 
 ```
-data/          weapons.json(50) armors.json(41) items.json(46) resonances.json(47) enhance.json(89) notes.json（注釈） targets.json（目標ステータス） changelog.json（更新履歴）  … マスタ
+data/          weapons.json(50) armors.json(41) items.json(75) resonances.json(47) enhance.json(89) notes.json（注釈） targets.json（目標ステータス） changelog.json（更新履歴）  … マスタ
 src/common/    base.css（色・RPGウィンドウ・入力欄など全ツール共通の見た目）, footer.html（非公式の表示・出典・報告先）, back.html（ツール一覧へ戻るリンク。公開ページの絶対URL）, fold.js（`data-fold` を付けた欄を見出しで折りたたむ）, changelog.js（更新履歴を出す）
 src/calc/      成長予測：engine.js（計算）, search.js（総当たり）, ui.js（画面）, sweep-ui.js（総当たりの欄の画面。ui.js が sweepUI(env) で作る）, shot-ui.js（スクショ用画面。ui.js が shotUI(env) で作る）, template.html
 src/enhance/   強化屋：engine.js（計算）, ui.js（画面とグラフ）, template.html

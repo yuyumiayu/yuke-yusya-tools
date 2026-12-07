@@ -1,4 +1,4 @@
-const {build, forest, synth, resonances, startLevel, MOCHI_ONCE, isMochi} = require("../../src/calc/engine.js");
+const {build, forest, synth, resonances, startLevel, MOCHI_ONCE, isMochi, opensSilver, changesStats} = require("../../src/calc/engine.js");
 const W = require("../../data/weapons.json"), A = require("../../data/armors.json"), I = require("../../data/items.json");
 const w = n => W.find(x=>x.name===n), a = n => A.find(x=>x.name===n), i = n => I.find(x=>x.name===n);
 const ab = {生大:"生命の木の大葉",体大:"体力の木の大葉",豪大:"豪腕の木の大葉",守大:"守りの木の大葉",守実:"守りの木の実",護大:"守護の木の大葉"};
@@ -72,6 +72,26 @@ console.log(`${total-bad}/${total} rows match`);
     const ok = JSON.stringify(got.names)===JSON.stringify(names) && Object.keys(exp).every(k=>got.s[k]===exp[k]);
     console.log(ok?"OK":"NG", "共鳴", label, got.names.join("/"), JSON.stringify(got.s)); if(!ok) bad++;
   }
+}
+// ===== 銀の宝箱を開けられるか（opensSilver。沈没船の到達レベル） =====
+{
+  const sw = synth(w("銀の剣"),15,w("正宗"),500,0).gear;
+  const ok = opensSilver(w("銀の剣"), null, []) && opensSilver(w("盗賊のナイフ"), a("鉄の鎧"), []) && opensSilver(sw, null, [])
+    && !opensSilver(w("金の剣"), null, []) && !opensSilver(w("ダイヤのナイフ"), null, []) && !opensSilver(w("正宗"), a("ハイランドメイル"), [i("力餅")])
+    && opensSilver(null, null, [i("銀の鍵")]) && !opensSilver(null, null, [null, null]) && !opensSilver(null, null, [i("短冊(白)")]);
+  console.log(ok?"OK":"NG", "銀の宝箱：銀の鍵解錠・銀&金の鍵解錠・合成の素材・道具「銀の鍵」なら開けられる、金・ダイヤだけでは開けられない"); if(!ok) bad++;
+}
+// ===== 道具がステータスか出発時レベルを変えるか（changesStats。総当たりの候補） =====
+{
+  // 元の表の道具はチョコ3種（ランダム）のほかは全部変える。wiki の表から足した道具（effect あり）は短冊(白)だけが変える
+  const rnd = x => /ランダム/.test(x.base_text || ""), lv1 = items => build(null, 0, null, 0, items).at(1);
+  const ok = I.filter(x => !rnd(x)).every(x => changesStats(x) === (!x.effect || x.name === "短冊(白)"))
+    && changesStats(i("力餅")) && changesStats(i("経験の木の葉")) && changesStats(i("毒草"))
+    && JSON.stringify(lv1([i("銀の鍵")])) === JSON.stringify(lv1([]))
+    && lv1([i("短冊(白)")]).hp === lv1([]).hp + 80 && i("短冊(白)").base_text === "HP+80" && i("短冊(白)").effect === "各階層のはじめにHP10回復"
+    && i("銀の鍵").rarity === 3 && i("銀の鍵").dungeons.join() === "沈" && i("ツチノコ酒").dungeons.join() === "忍,サ40"
+    && I.every(x => !/\*\d/.test(x.effect || ""));
+  console.log(ok?"OK":"NG", "道具：wiki の表から足した道具でステータスが変わるのは短冊(白)（出発時HP+80）だけ、銀の鍵は☆3・沈、効果に注釈なし"); if(!ok) bad++;
 }
 // ===== 力餅を2つ持ったとき（MOCHI_ONCE。実機では効果が1つ分。docs/実機テスト.md #12） =====
 {
@@ -202,12 +222,17 @@ console.log(`${total-bad}/${total} rows match`);
 // ===== 目標ステータス（data/targets.json） =====
 {
   const T = require("../../data/targets.json"), KS = ["hp","atk","def","eva","luk"];
-  const ok = Array.isArray(T) && T.length > 0 && T.every(t => typeof t.name === "string" && t.name && Number.isInteger(t.lv) && t.lv >= 1 && t.lv <= 99
-    && t.need && Object.keys(t.need).length > 0 && Object.entries(t.need).every(([k, v]) => KS.includes(k) && Number.isInteger(v) && v > 0));
+  // ダンジョンごと：{name, note?（注意事項）, floors:[{floor, lv, need}]}。名前は重ならない（スクショ用画面の選択肢に名前を使う）
+  const floorOK = f => typeof f.floor === "string" && f.floor && Number.isInteger(f.lv) && f.lv >= 1 && f.lv <= 99
+    && (f.lv_silver === undefined || (Number.isInteger(f.lv_silver) && f.lv_silver >= f.lv && f.lv_silver <= 99))   // 銀の宝箱を開けられるときの到達レベル
+    && f.need && Object.keys(f.need).length > 0 && Object.entries(f.need).every(([k, v]) => KS.includes(k) && Number.isInteger(v) && v > 0);
+  const ok = Array.isArray(T) && T.length > 0 && new Set(T.map(d => d.name)).size === T.length
+    && T.every(d => typeof d.name === "string" && d.name && (d.note === undefined || (typeof d.note === "string" && d.note))
+      && Array.isArray(d.floors) && d.floors.length > 0 && d.floors.every(floorOK));
   // 例：竜神の剣+75・ハイランドメイル+60・生命の木の大葉・体力の木の大葉は、王家の墓 12階（Lv18）に届く
   const r = build(w("竜神の剣"), 75, a("ハイランドメイル"), 60, [i("生命の木の大葉"), i("体力の木の大葉")], []), s = r.at(18);
   const ok2 = s.hp === 315 && s.atk === 316 && s.def === 415;
-  console.log(ok && ok2 ? "OK" : "NG", "目標ステータス：形（名前・Lv1〜99・必要な値）と、Lv18 の値", T.length + "件", s.hp, s.atk, s.def); if(!(ok && ok2)) bad++;
+  console.log(ok && ok2 ? "OK" : "NG", "目標ステータス：形（ダンジョン・階・Lv1〜99・必要な値）と、Lv18 の値", T.length + "ダンジョン", s.hp, s.atk, s.def); if(!(ok && ok2)) bad++;
 }
 // ===== 今のゲームにあるか（in_game、#16） =====
 {
@@ -217,9 +242,9 @@ console.log(`${total-bad}/${total} rows match`);
   const UNLOCKED = ["桜餅", "チョコ", "高級チョコ", "手作りチョコ",   // イベントで解禁された道具（2026-10、メンテナー確認）
                     "アニバーサリーソード", "アニバーサリーメイル"];     // イベントで解禁された武器・防具（2026-12、メンテナー確認）
   const ok = all.every(d => d.every(x => typeof x.in_game === "boolean"))
-    && cnt(all[0]).join() === "50,41" && cnt(all[1]).join() === "41,34" && cnt(all[2]).join() === "46,42"
+    && cnt(all[0]).join() === "50,41" && cnt(all[1]).join() === "41,34" && cnt(all[2]).join() === "75,66"
     && !all[0].find(x => x.name === "ふるびた剣2").in_game && all[0].find(x => x.name === "レイピア").in_game && all[0].find(x => x.name === "正宗").in_game
     && all.every(d => d.filter(x => (x.dungeons || []).some(g => g === "イベント限定" || g === "イベントアイテム")).every(x => x.in_game === UNLOCKED.includes(x.name)));
-  console.log(ok?"OK":"NG", "今のゲームにあるもの：武器41/50・防具34/41・道具42/46、イベント限定はイベントで解禁されたもの（桜餅・チョコ3種・アニバーサリーソード・メイル）だけ「ある」"); if(!ok) bad++;
+  console.log(ok?"OK":"NG", "今のゲームにあるもの：武器41/50・防具34/41・道具66/75、イベント限定はイベントで解禁されたもの（桜餅・チョコ3種・アニバーサリーソード・メイル）だけ「ある」"); if(!ok) bad++;
 }
 process.exitCode = bad ? 1 : 0;

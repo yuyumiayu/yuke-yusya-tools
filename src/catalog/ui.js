@@ -52,8 +52,8 @@
       {key:"rarity", label:"☆", val:x => x.rarity, cls:"num"},
       ...K.map(k => stat("b", k)),
       ...K.map(k => stat("g", k)),
-      {key:"text", label:"説明", val:x => [x.base_text, x.growth_text].filter(Boolean).join(" ／ "), cls:"wrap",
-        show:x => notes([x.base_text && "出発時 " + x.base_text, x.growth_text && "成長 " + x.growth_text].filter(Boolean).join(" ／ "), "i")},
+      {key:"text", label:"説明", val:x => [x.base_text, x.growth_text, x.effect].filter(Boolean).join(" ／ "), cls:"wrap",   // effect：ステータス以外の効果
+        show:x => notes([x.base_text && "出発時 " + x.base_text, x.growth_text && "成長 " + x.growth_text, x.effect].filter(Boolean).join(" ／ "), "i")},
       {key:"dun", label:"入手場所", val:x => (x.dungeons || []).join("・"), cls:"l", show:x => esc((x.dungeons || []).join("・"))},
       {key:"price", label:"価格", val:x => x.price, cls:"num"},
     ]},
