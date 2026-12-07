@@ -195,7 +195,6 @@ td.lbl{font-family:inherit;font-size:13px;color:var(--muted)}
 .ss-f2{display:grid;grid-template-columns:auto 1fr 1fr;gap:0 10px;align-items:baseline}
 .ss-f2 .n{font-family:"DotGothic16",monospace;font-size:32px;line-height:1.1;color:var(--gold)}
 .ss-f2 .cc{font-size:11.5px}
-.ss-d.gt h3{font-size:13px;color:var(--muted)}
 .ss-lv{margin:8px 0 4px;font-size:13px;border-top:1px dashed #ffffff33}
 .ss-lv th,.ss-lv td{padding:2px 4px} .ss-lv td{font-size:13.5px}
 .ss-lv tr.key td{color:var(--gold)} .ss-lv td small{display:block;font-size:10px;line-height:1}
@@ -205,14 +204,20 @@ td.lbl{font-family:inherit;font-size:13px;color:var(--muted)}
 /* ダンジョン別：鍛錬の森の見出しと、目標との区切り */
 .dsub{font-family:"DotGothic16",sans-serif;font-weight:400;font-size:15px;color:var(--text);margin:2px 0 0}
 .dsep{border-top:1px dashed #ffffff33;margin:14px 0 10px}
-.gt+.gt{margin-top:14px}
-.gt h3{font-weight:400;font-size:15px;color:var(--text);margin:0 0 4px}
-.gt h3 span{font-family:"DotGothic16",monospace;font-size:13px;color:var(--muted);margin-left:8px}
-.gt th,.gt td{text-align:right}
-.gt .ab{text-align:left;width:2em}
-.gt td{font-size:16px}
-.gt td.ng{color:var(--ng)} .gt td small{font-size:11.5px;margin-left:3px}
-.gt td.r{font-family:inherit;font-size:13px}
+/* 目標ステータス：ダンジョンごとの表（行が階） */
+.dg+.dg{margin-top:14px}
+.dg h3{font-weight:400;font-size:15px;color:var(--text);margin:0 0 2px}
+.dg .dn{font-size:12px;color:var(--muted);margin:0 0 4px;line-height:1.55;border-left:2px solid var(--gold);padding-left:8px}   /* 注意事項 */
+.dg th,.dg td{text-align:right;padding:3px 5px}
+.dg th:first-child,.dg td.f{text-align:left}
+.dg td{font-size:15px}
+.dg td .nd{font-size:10.5px;color:var(--muted);margin-left:2px}   /* 必要な値 */
+.dg td.ng{color:var(--ng)}
+.dg td.r{font-family:inherit;font-size:12.5px}
+.dg td.f{font-family:inherit;font-size:13px;color:var(--text);vertical-align:middle}
+.dg td.f .lv{display:block;font-size:11px;color:var(--muted)}
+.dg td.ab{width:1.8em;padding-left:0;padding-right:0;text-align:center}
+.dg tr.sub td{border-top:0}
 @media (prefers-reduced-motion:no-preference){ .bar i{transition:width .25s} }
 </style>
 </head>

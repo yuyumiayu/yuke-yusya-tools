@@ -3,7 +3,7 @@
   const A = JSON.parse(document.getElementById("data-a").textContent).filter(x=>x.base.def!==null);
   const I = JSON.parse(document.getElementById("data-i").textContent);
   const R = JSON.parse(document.getElementById("data-r").textContent);
-  const TG = JSON.parse(document.getElementById("data-t").textContent);   // 目標ステータス
+  const TG = JSON.parse(document.getElementById("data-t").textContent);   // 目標ステータス（ダンジョンごと。{name, note?, floors:[{floor, lv, need}]}）
   const $ = id => document.getElementById(id);
   const LBL = {hp:"HP",atk:"攻",def:"防",eva:"回",luk:"運"};
   const KEY_LV = new Set([1,8,10,12,14,50]);
@@ -241,20 +241,23 @@
 
   // ===== 目標ステータス（data/targets.json） =====
   // 目標のレベルでの値を A（と B）について出す。届かない値は赤にして、足りない分を添える
+  // ダンジョン1つ分の表。行が階（階の下にその階のレベル）、値は「今の値/必要な値」で、足りない値は赤。右に達成／未達。
+  // 必要な値がないステータスの列は出さない。sets：[[印, 計算結果]…]（2つのときは階ごとに A・B の2行）。スクショ用画面でも使う
+  function goalHtml(d, sets){
+    const ks = K.filter(k => d.floors.some(f => f.need[k] != null)), two = sets.length > 1;
+    const rows = d.floors.map(f => sets.map(([c, r], j) => {
+      const s = r.at(f.lv), ok = ks.every(k => f.need[k] == null || s[k] >= f.need[k]);
+      return `<tr${j ? ' class="sub"' : ""}>${j ? "" : `<td class="f" rowspan="${sets.length}">${esc(f.floor)}<span class="lv">Lv${f.lv}</span></td>`}` +
+        (two ? `<td class="ab"><span class="bdg">${c}</span></td>` : "") +
+        ks.map(k => f.need[k] == null ? "<td></td>" : `<td${s[k] >= f.need[k] ? "" : ' class="ng"'}>${s[k]}<span class="nd">/${f.need[k]}</span></td>`).join("") +
+        `<td class="r ${ok ? "ok" : "ng"}">${ok ? "達成" : "未達"}</td></tr>`;
+    }).join("")).join("");
+    return `<div class="dg"><h3>${esc(d.name)}</h3>${d.note ? `<p class="dn">${esc(d.note)}</p>` : ""}<table class="stat"><thead><tr><th>階</th>${two ? '<th class="ab"></th>' : ""}` +
+      ks.map(k => `<th>${LBL[k]}</th>`).join("") + `<th></th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  }
   function renderGoals(ra, rb){
     $("goal").hidden = !TG.length;
-    const sets = [["a", ra], ...(rb ? [["b", rb]] : [])];
-    $("goals").innerHTML = TG.map(t => {
-      const ks = K.filter(k => t.need[k] != null);
-      const rows = sets.map(([c, r]) => {
-        const s = r.at(t.lv), ok = ks.every(k => s[k] >= t.need[k]);
-        return `<tr>${rb ? `<td class="ab"><span class="bdg">${c.toUpperCase()}</span></td>` : ""}` +
-          ks.map(k => s[k] >= t.need[k] ? `<td>${s[k]}</td>` : `<td class="ng">${s[k]}<small>−${t.need[k] - s[k]}</small></td>`).join("") +
-          `<td class="r ${ok ? "ok" : "ng"}">${ok ? "達成" : "未達"}</td></tr>`;
-      }).join("");
-      return `<div class="gt"><h3>${esc(t.name)}<span>Lv${t.lv}</span></h3><table class="stat"><thead><tr>${rb ? '<th class="ab"></th>' : ""}` +
-        ks.map(k => `<th>${LBL[k]}≥${t.need[k]}</th>`).join("") + `<th></th></tr></thead><tbody>${rows}</tbody></table></div>`;
-    }).join("");
+    $("goals").innerHTML = TG.map(d => goalHtml(d, [["A", ra], ...(rb ? [["B", rb]] : [])])).join("");
   }
 
   let cur = null;                                             // 今の選択（総当たりで固定する欄に使う）
@@ -336,7 +339,7 @@
     presetsOf: t => presets[t], presetGear, cur: () => cur, render, save, putGear, putItem,
     beforeApply: () => { if (active === "b" && !sets.b) sets.b = snapNow(); }});   // B を選んでいて B がまだないときは、A をコピーした B に入れる
   // ===== スクショ用画面（shot-ui.js） =====
-  const shot = shotUI({$, esc, TG, ab: () => abNow, save});
+  const shot = shotUI({$, esc, TG, goalHtml, ab: () => abNow, save});
 
   // 比較：A・B の切り替え（欄の装備を持ってから、もう一方を欄に入れる）、B を作る（A をコピー／空欄から）、B を消す
   document.querySelectorAll("[data-lvd]").forEach(b => b.addEventListener("click", () => { lvDiff = b.dataset.lvd === "1"; render(); }));

@@ -202,12 +202,16 @@ console.log(`${total-bad}/${total} rows match`);
 // ===== 目標ステータス（data/targets.json） =====
 {
   const T = require("../../data/targets.json"), KS = ["hp","atk","def","eva","luk"];
-  const ok = Array.isArray(T) && T.length > 0 && T.every(t => typeof t.name === "string" && t.name && Number.isInteger(t.lv) && t.lv >= 1 && t.lv <= 99
-    && t.need && Object.keys(t.need).length > 0 && Object.entries(t.need).every(([k, v]) => KS.includes(k) && Number.isInteger(v) && v > 0));
+  // ダンジョンごと：{name, note?（注意事項）, floors:[{floor, lv, need}]}。名前は重ならない（スクショ用画面の選択肢に名前を使う）
+  const floorOK = f => typeof f.floor === "string" && f.floor && Number.isInteger(f.lv) && f.lv >= 1 && f.lv <= 99
+    && f.need && Object.keys(f.need).length > 0 && Object.entries(f.need).every(([k, v]) => KS.includes(k) && Number.isInteger(v) && v > 0);
+  const ok = Array.isArray(T) && T.length > 0 && new Set(T.map(d => d.name)).size === T.length
+    && T.every(d => typeof d.name === "string" && d.name && (d.note === undefined || (typeof d.note === "string" && d.note))
+      && Array.isArray(d.floors) && d.floors.length > 0 && d.floors.every(floorOK));
   // 例：竜神の剣+75・ハイランドメイル+60・生命の木の大葉・体力の木の大葉は、王家の墓 12階（Lv18）に届く
   const r = build(w("竜神の剣"), 75, a("ハイランドメイル"), 60, [i("生命の木の大葉"), i("体力の木の大葉")], []), s = r.at(18);
   const ok2 = s.hp === 315 && s.atk === 316 && s.def === 415;
-  console.log(ok && ok2 ? "OK" : "NG", "目標ステータス：形（名前・Lv1〜99・必要な値）と、Lv18 の値", T.length + "件", s.hp, s.atk, s.def); if(!(ok && ok2)) bad++;
+  console.log(ok && ok2 ? "OK" : "NG", "目標ステータス：形（ダンジョン・階・Lv1〜99・必要な値）と、Lv18 の値", T.length + "ダンジョン", s.hp, s.atk, s.def); if(!(ok && ok2)) bad++;
 }
 // ===== 今のゲームにあるか（in_game、#16） =====
 {

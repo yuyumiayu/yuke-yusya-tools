@@ -1,16 +1,16 @@
 // ===== 成長予測：スクショ用画面 =====
 // LINE の攻略グループや X に貼るための1枚のカード（Issue #50）。ページの上の「スクショ用画面」で、出すもの（セット・ダンジョン・レベルごとの値）を
 // 選ぶポップアップを出し、「表示」でカードだけの画面にする。選んだものは yuke-calc-v2 の ss に保存する（ui.js の save / load から呼ぶ）。
-// env：{$, esc, TG：目標（data/targets.json）, ab()：{A, B}（そうびの A・B。B がなければ null。各 {s:{ws, as, its}, r, f}）, save()}
+// env：{$, esc, TG：目標（data/targets.json。ダンジョンごと）, goalHtml(d, sets)：ダンジョン1つ分の表（ui.js と同じ）, ab()：{A, B}（そうびの A・B。B がなければ null。各 {s:{ws, as, its}, r, f}）, save()}
 function shotUI(env){
   const {$, esc, TG} = env;
   const SITE = "yuyumiayu.github.io/yuke-yusya-tools";        // カードの右下に出すアドレス（貼ったのを見た人がツールにたどり着けるように）
   const KEY_FOREST = [8, 10, 12, 14];                          // 森の採点に使うレベル（出発時レベルと合わせて金色）
-  const LVS = [8, 10, 12, 14, 50];                             // レベルごとの値に出すレベル（出発時レベルと、選んだ目標のレベルを足す）
+  const LVS = [8, 10, 12, 14, 50];                             // レベルごとの値に出すレベル（出発時レベルと、選んだダンジョンの各階のレベルを足す）
   const ST = [["hp","HP"],["atk","攻"],["def","防"],["eva","回"],["luk","運"]];
-  let opt = {set:"A", dun:"forest", lv:true};                  // set：A／B／AB、dun："forest"・"t:目標の名前"・""（出さない）
+  let opt = {set:"A", dun:"forest", lv:true};                  // set：A／B／AB、dun："forest"・"t:ダンジョンの名前"・""（出さない）
 
-  // ダンジョンの選択肢：鍛錬の森 4F、目標ステータス（全部）、なし
+  // ダンジョンの選択肢：鍛錬の森 4F、目標ステータスのダンジョン（全部）、なし
   $("ssDun").innerHTML = `<option value="forest">鍛錬の森 4F</option>` +
     TG.map(t => `<option value="t:${esc(t.name)}">${esc(t.name)}</option>`).join("") + `<option value="">なし</option>`;
   const target = v => v && v.startsWith("t:") ? TG.find(t => t.name === v.slice(2)) || null : null;
@@ -59,21 +59,14 @@ function shotUI(env){
           `<span></span><span class="cc ok">${cut(A).replace("<br>", " ")}</span><span class="cc ok">${cut(B).replace("<br>", " ")}</span></div>`
         : `<div class="ss-d ss-f"><span class="lab">鍛錬の森 4F</span><span class="n">${X.f.score}</span><span class="of">/ 99</span><span class="c ok">${cut(X)}</span></div>`;
     } else if (t){
-      const ks = ST.filter(([k]) => t.need[k] != null);
-      const tr = (x, tag) => {
-        const s = x.r.at(t.lv), ok = ks.every(([k]) => s[k] >= t.need[k]);
-        return `<tr>${two ? `<td class="ab"><span class="bdg">${tag}</span></td>` : ""}` +
-          ks.map(([k]) => s[k] >= t.need[k] ? `<td>${s[k]}</td>` : `<td class="ng">${s[k]}<small>−${t.need[k] - s[k]}</small></td>`).join("") +
-          `<td class="r ${ok ? "ok" : "ng"}">${ok ? "達成" : "未達"}</td></tr>`;
-      };
-      dun = `<div class="ss-d gt"><h3>${esc(t.name)}<span>Lv${t.lv}</span></h3><table class="stat"><thead><tr>${two ? '<th class="ab"></th>' : ""}` +
-        ks.map(([k, L]) => `<th>${L}≥${t.need[k]}</th>`).join("") + `<th></th></tr></thead><tbody>${two ? tr(A, "A") + tr(B, "B") : tr(X, "")}</tbody></table></div>`;
+      dun = `<div class="ss-d">${env.goalHtml(t, two ? [["A", A.r], ["B", B.r]] : [["", X.r]])}</div>`;
     }
-    // レベルごとの値（出発時レベル・8・10・12・14・50 と、選んだ目標のレベル）
+    // レベルごとの値（出発時レベル・8・10・12・14・50 と、選んだダンジョンの各階のレベル）
     let lv = "";
     if (opt.lv){
-      const start = X.r.start || 1, key = new Set(opt.dun === "forest" ? [start, ...KEY_FOREST] : t ? [t.lv] : []);
-      const L = [...new Set([start, ...LVS, ...(t ? [t.lv] : [])])].filter(v => v >= start && v <= 99).sort((x, y) => x - y);
+      const fl = t ? t.floors.map(f => f.lv) : [];
+      const start = X.r.start || 1, key = new Set(opt.dun === "forest" ? [start, ...KEY_FOREST] : fl);
+      const L = [...new Set([start, ...LVS, ...fl])].filter(v => v >= start && v <= 99).sort((x, y) => x - y);
       const dif = (v, w) => { const d = v - w; return d ? `<small class="${d > 0 ? "ok" : "ng"}">${d > 0 ? "+" : "−"}${Math.abs(d)}</small>` : ""; };
       lv = `<table class="ss-lv"><thead><tr><th>Lv</th>${ST.map(([, n]) => `<th>${n}</th>`).join("")}</tr></thead><tbody>` +
         L.map(v => { const s = X.r.at(v), o = two ? B.r.at(v) : null;
