@@ -1357,7 +1357,90 @@
     "in_game": false
   },
   {
-    "rarity": null,
+    "rarity": 1,
+    "name": "毒消し草",
+    "base_text": null,
+    "base": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "eva": 0,
+      "luk": 0
+    },
+    "growth_text": null,
+    "growth": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "eva": 0,
+      "luk": 0
+    },
+    "dungeons": [
+      "森",
+      "竜",
+      "光"
+    ],
+    "price": 2000,
+    "sell_price": 200,
+    "effect": "毒草の効果を打ち消すことがある(約7割を無効にする)",
+    "in_game": true
+  },
+  {
+    "rarity": 3,
+    "name": "ワカメ塩",
+    "base_text": null,
+    "base": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "eva": 0,
+      "luk": 0
+    },
+    "growth_text": null,
+    "growth": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "eva": 0,
+      "luk": 0
+    },
+    "dungeons": [
+      "沈"
+    ],
+    "price": 2000,
+    "sell_price": 200,
+    "effect": "竜神の古都での薬草・毒草の効果2倍",
+    "in_game": true
+  },
+  {
+    "rarity": 4,
+    "name": "煙玉",
+    "base_text": null,
+    "base": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "eva": 0,
+      "luk": 0
+    },
+    "growth_text": null,
+    "growth": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "eva": 0,
+      "luk": 0
+    },
+    "dungeons": [
+      "忍"
+    ],
+    "price": 10000,
+    "sell_price": 1000,
+    "effect": "ピンチ時に逃走する(1個あたり2回まで発動)",
+    "in_game": true
+  },
+  {
+    "rarity": 4,
     "name": "短冊(白)",
     "base_text": "HP+80",
     "base": {
@@ -1384,7 +1467,556 @@
     "in_game": false
   },
   {
-    "rarity": null,
+    "rarity": 4,
+    "name": "短冊(黒)",
+    "base_text": null,
+    "base": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "eva": 0,
+      "luk": 0
+    },
+    "growth_text": null,
+    "growth": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "eva": 0,
+      "luk": 0
+    },
+    "dungeons": [
+      "イベントアイテム"
+    ],
+    "price": 10,
+    "sell_price": 1,
+    "effect": "各階層のはじめに攻+10,被ダメ10",
+    "in_game": false
+  },
+  {
+    "rarity": 5,
+    "name": "短冊(金)",
+    "base_text": null,
+    "base": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "eva": 0,
+      "luk": 0
+    },
+    "growth_text": null,
+    "growth": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "eva": 0,
+      "luk": 0
+    },
+    "dungeons": [
+      "イベントアイテム"
+    ],
+    "price": 10,
+    "sell_price": 1,
+    "effect": "通常宝箱の発見率が2倍となる。",
+    "in_game": false
+  },
+  {
+    "rarity": 4,
+    "name": "名酒・斬",
+    "base_text": null,
+    "base": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "eva": 0,
+      "luk": 0
+    },
+    "growth_text": null,
+    "growth": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "eva": 0,
+      "luk": 0
+    },
+    "dungeons": [
+      "忍"
+    ],
+    "price": 25000,
+    "sell_price": 2500,
+    "effect": "鍛錬の森4階名工の効果が+2〜5になる",
+    "in_game": true
+  },
+  {
+    "rarity": 4,
+    "name": "名酒・護",
+    "base_text": null,
+    "base": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "eva": 0,
+      "luk": 0
+    },
+    "growth_text": null,
+    "growth": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "eva": 0,
+      "luk": 0
+    },
+    "dungeons": [
+      "忍"
+    ],
+    "price": 50000,
+    "sell_price": 5000,
+    "effect": "鍛錬の森8階名工の効果が+2〜5になる",
+    "in_game": true
+  },
+  {
+    "rarity": 4,
+    "name": "ツチノコ酒",
+    "base_text": null,
+    "base": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "eva": 0,
+      "luk": 0
+    },
+    "growth_text": null,
+    "growth": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "eva": 0,
+      "luk": 0
+    },
+    "dungeons": [
+      "忍",
+      "サ40"
+    ],
+    "price": 25000,
+    "sell_price": 2500,
+    "effect": "ツチノコの出現率増加。",
+    "in_game": true
+  },
+  {
+    "rarity": 4,
+    "name": "ドラキュラ酒",
+    "base_text": null,
+    "base": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "eva": 0,
+      "luk": 0
+    },
+    "growth_text": null,
+    "growth": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "eva": 0,
+      "luk": 0
+    },
+    "dungeons": [
+      "忍",
+      "漆"
+    ],
+    "price": 25000,
+    "sell_price": 2500,
+    "effect": "ドラキュラの出現率増加",
+    "in_game": true
+  },
+  {
+    "rarity": 4,
+    "name": "天狗酒",
+    "base_text": null,
+    "base": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "eva": 0,
+      "luk": 0
+    },
+    "growth_text": null,
+    "growth": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "eva": 0,
+      "luk": 0
+    },
+    "dungeons": [
+      "光",
+      "忍"
+    ],
+    "price": 25000,
+    "sell_price": 2500,
+    "effect": "天狗の出現率増加",
+    "in_game": true
+  },
+  {
+    "rarity": 4,
+    "name": "リトルザウルス酒",
+    "base_text": null,
+    "base": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "eva": 0,
+      "luk": 0
+    },
+    "growth_text": null,
+    "growth": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "eva": 0,
+      "luk": 0
+    },
+    "dungeons": [
+      "沈"
+    ],
+    "price": 25000,
+    "sell_price": 2500,
+    "effect": "リトルザウルスの出現率増加",
+    "in_game": true
+  },
+  {
+    "rarity": 4,
+    "name": "グリフォン酒",
+    "base_text": null,
+    "base": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "eva": 0,
+      "luk": 0
+    },
+    "growth_text": null,
+    "growth": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "eva": 0,
+      "luk": 0
+    },
+    "dungeons": [
+      "森"
+    ],
+    "price": 25000,
+    "sell_price": 2500,
+    "effect": "グリフォン系の出現率増加",
+    "in_game": true
+  },
+  {
+    "rarity": 4,
+    "name": "龍酒",
+    "base_text": null,
+    "base": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "eva": 0,
+      "luk": 0
+    },
+    "growth_text": null,
+    "growth": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "eva": 0,
+      "luk": 0
+    },
+    "dungeons": [
+      "竜",
+      "忍",
+      "サ50"
+    ],
+    "price": 25000,
+    "sell_price": 2500,
+    "effect": "ドラゴン系の出現率増加",
+    "in_game": true
+  },
+  {
+    "rarity": 4,
+    "name": "白酒",
+    "base_text": null,
+    "base": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "eva": 0,
+      "luk": 0
+    },
+    "growth_text": null,
+    "growth": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "eva": 0,
+      "luk": 0
+    },
+    "dungeons": [
+      "イベントアイテム"
+    ],
+    "price": 25000,
+    "sell_price": 2500,
+    "effect": "ツチノコ酒＋ドラキュラ酒＋天狗酒＋リトルザウルス酒＋グリフォン酒＋龍酒の効果",
+    "in_game": false
+  },
+  {
+    "rarity": 4,
+    "name": "ツチノコ豆",
+    "base_text": null,
+    "base": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "eva": 0,
+      "luk": 0
+    },
+    "growth_text": null,
+    "growth": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "eva": 0,
+      "luk": 0
+    },
+    "dungeons": [
+      "漆"
+    ],
+    "price": 25000,
+    "sell_price": 2500,
+    "effect": "冒険者の洞窟で全フロアにツチノコが出現するようになる",
+    "in_game": true
+  },
+  {
+    "rarity": 4,
+    "name": "天狗豆",
+    "base_text": null,
+    "base": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "eva": 0,
+      "luk": 0
+    },
+    "growth_text": null,
+    "growth": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "eva": 0,
+      "luk": 0
+    },
+    "dungeons": [
+      "忍"
+    ],
+    "price": 25000,
+    "sell_price": 2500,
+    "effect": "財宝の島で全フロアに天狗が出現するようになる",
+    "in_game": true
+  },
+  {
+    "rarity": 4,
+    "name": "龍除け",
+    "base_text": null,
+    "base": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "eva": 0,
+      "luk": 0
+    },
+    "growth_text": null,
+    "growth": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "eva": 0,
+      "luk": 0
+    },
+    "dungeons": [
+      "忍"
+    ],
+    "price": 25000,
+    "sell_price": 2500,
+    "effect": "ドラゴン系に全くエンカウントしなくなる。",
+    "in_game": true
+  },
+  {
+    "rarity": 2,
+    "name": "すこしくさい蜜",
+    "base_text": null,
+    "base": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "eva": 0,
+      "luk": 0
+    },
+    "growth_text": null,
+    "growth": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "eva": 0,
+      "luk": 0
+    },
+    "dungeons": [
+      "森"
+    ],
+    "price": 12500,
+    "sell_price": 1250,
+    "effect": "動物系モンスターのエンカウント減少。くさい蜜よりも効果は低い",
+    "in_game": true
+  },
+  {
+    "rarity": 3,
+    "name": "くさい蜜",
+    "base_text": null,
+    "base": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "eva": 0,
+      "luk": 0
+    },
+    "growth_text": null,
+    "growth": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "eva": 0,
+      "luk": 0
+    },
+    "dungeons": [
+      "森"
+    ],
+    "price": 25000,
+    "sell_price": 2500,
+    "effect": "動物系モンスターのエンカウント半減",
+    "in_game": true
+  },
+  {
+    "rarity": 4,
+    "name": "豪鬼の石",
+    "base_text": null,
+    "base": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "eva": 0,
+      "luk": 0
+    },
+    "growth_text": null,
+    "growth": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "eva": 0,
+      "luk": 0
+    },
+    "dungeons": [
+      "サ70"
+    ],
+    "price": 25000,
+    "sell_price": 2500,
+    "effect": "各階層のはじめに攻+20,被ダメ20",
+    "in_game": true
+  },
+  {
+    "rarity": 4,
+    "name": "生命の石",
+    "base_text": null,
+    "base": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "eva": 0,
+      "luk": 0
+    },
+    "growth_text": null,
+    "growth": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "eva": 0,
+      "luk": 0
+    },
+    "dungeons": [
+      "光",
+      "サ60"
+    ],
+    "price": 25000,
+    "sell_price": 2500,
+    "effect": "各階層のはじめにHP20回復",
+    "in_game": true
+  },
+  {
+    "rarity": 3,
+    "name": "金貨",
+    "base_text": null,
+    "base": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "eva": 0,
+      "luk": 0
+    },
+    "growth_text": null,
+    "growth": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "eva": 0,
+      "luk": 0
+    },
+    "dungeons": [
+      "沈",
+      "竜",
+      "光",
+      "忍"
+    ],
+    "price": 200000,
+    "sell_price": 20000,
+    "effect": "クエスト効果無しの売却用アイテム。共鳴効果でも入手可能",
+    "in_game": true
+  },
+  {
+    "rarity": 3,
+    "name": "小判",
+    "base_text": null,
+    "base": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "eva": 0,
+      "luk": 0
+    },
+    "growth_text": null,
+    "growth": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "eva": 0,
+      "luk": 0
+    },
+    "dungeons": [
+      "忍"
+    ],
+    "price": 500000,
+    "sell_price": 50000,
+    "effect": "クエスト効果無しの売却用アイテム。",
+    "in_game": true
+  },
+  {
+    "rarity": 3,
     "name": "銀の鍵",
     "base_text": null,
     "base": {
@@ -1402,10 +2034,116 @@
       "eva": 0,
       "luk": 0
     },
-    "dungeons": [],
+    "dungeons": [
+      "沈"
+    ],
     "price": 10000,
     "sell_price": 1000,
     "effect": "銀の宝箱を開ける",
     "in_game": true
+  },
+  {
+    "rarity": 4,
+    "name": "金の鍵",
+    "base_text": null,
+    "base": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "eva": 0,
+      "luk": 0
+    },
+    "growth_text": null,
+    "growth": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "eva": 0,
+      "luk": 0
+    },
+    "dungeons": [
+      "沈"
+    ],
+    "price": 50000,
+    "sell_price": 5000,
+    "effect": "金の宝箱を開ける",
+    "in_game": true
+  },
+  {
+    "rarity": 5,
+    "name": "ダイヤの鍵",
+    "base_text": null,
+    "base": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "eva": 0,
+      "luk": 0
+    },
+    "growth_text": null,
+    "growth": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "eva": 0,
+      "luk": 0
+    },
+    "dungeons": [
+      "沈"
+    ],
+    "price": 150000,
+    "sell_price": 15000,
+    "effect": "ダイヤの宝箱を開ける",
+    "in_game": true
+  },
+  {
+    "rarity": 1,
+    "name": "つめあわせクッキー",
+    "base_text": null,
+    "base": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "eva": 0,
+      "luk": 0
+    },
+    "growth_text": null,
+    "growth": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "eva": 0,
+      "luk": 0
+    },
+    "dungeons": [],
+    "price": 100,
+    "sell_price": 10,
+    "effect": "ホワイトデーイベント('12〜13)用。クエスト時持参するとイベントが発生する。",
+    "in_game": true
+  },
+  {
+    "rarity": 2,
+    "name": "ふるびた小さな箱",
+    "base_text": null,
+    "base": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "eva": 0,
+      "luk": 0
+    },
+    "growth_text": null,
+    "growth": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "eva": 0,
+      "luk": 0
+    },
+    "dungeons": [],
+    "price": 5000,
+    "sell_price": 500,
+    "effect": "？",
+    "in_game": false
   }
 ]

@@ -83,12 +83,15 @@ console.log(`${total-bad}/${total} rows match`);
 }
 // ===== 道具がステータスか出発時レベルを変えるか（changesStats。総当たりの候補） =====
 {
-  const no = I.filter(x => !/ランダム/.test(x.base_text || "") && !changesStats(x)).map(x => x.name);   // チョコ3種（ランダム）は別に外す
-  const lv1 = items => build(null, 0, null, 0, items).at(1);
-  const ok = no.join() === "銀の鍵" && changesStats(i("力餅")) && changesStats(i("経験の木の葉")) && changesStats(i("毒草"))
+  // 元の表の道具はチョコ3種（ランダム）のほかは全部変える。wiki の表から足した道具（effect あり）は短冊(白)だけが変える
+  const rnd = x => /ランダム/.test(x.base_text || ""), lv1 = items => build(null, 0, null, 0, items).at(1);
+  const ok = I.filter(x => !rnd(x)).every(x => changesStats(x) === (!x.effect || x.name === "短冊(白)"))
+    && changesStats(i("力餅")) && changesStats(i("経験の木の葉")) && changesStats(i("毒草"))
     && JSON.stringify(lv1([i("銀の鍵")])) === JSON.stringify(lv1([]))
-    && lv1([i("短冊(白)")]).hp === lv1([]).hp + 80 && i("銀の鍵").rarity === null && i("短冊(白)").effect === "各階層のはじめにHP10回復";
-  console.log(ok?"OK":"NG", "道具：ステータスも出発時レベルも変えないのは銀の鍵だけ（チョコ3種のほか、総当たりの候補に入れない）、短冊(白)は出発時HP+80"); if(!ok) bad++;
+    && lv1([i("短冊(白)")]).hp === lv1([]).hp + 80 && i("短冊(白)").base_text === "HP+80" && i("短冊(白)").effect === "各階層のはじめにHP10回復"
+    && i("銀の鍵").rarity === 3 && i("銀の鍵").dungeons.join() === "沈" && i("ツチノコ酒").dungeons.join() === "忍,サ40"
+    && I.every(x => !/\*\d/.test(x.effect || ""));
+  console.log(ok?"OK":"NG", "道具：wiki の表から足した道具でステータスが変わるのは短冊(白)（出発時HP+80）だけ、銀の鍵は☆3・沈、効果に注釈なし"); if(!ok) bad++;
 }
 // ===== 力餅を2つ持ったとき（MOCHI_ONCE。実機では効果が1つ分。docs/実機テスト.md #12） =====
 {
@@ -239,9 +242,9 @@ console.log(`${total-bad}/${total} rows match`);
   const UNLOCKED = ["桜餅", "チョコ", "高級チョコ", "手作りチョコ",   // イベントで解禁された道具（2026-10、メンテナー確認）
                     "アニバーサリーソード", "アニバーサリーメイル"];     // イベントで解禁された武器・防具（2026-12、メンテナー確認）
   const ok = all.every(d => d.every(x => typeof x.in_game === "boolean"))
-    && cnt(all[0]).join() === "50,41" && cnt(all[1]).join() === "41,34" && cnt(all[2]).join() === "48,43"
+    && cnt(all[0]).join() === "50,41" && cnt(all[1]).join() === "41,34" && cnt(all[2]).join() === "75,66"
     && !all[0].find(x => x.name === "ふるびた剣2").in_game && all[0].find(x => x.name === "レイピア").in_game && all[0].find(x => x.name === "正宗").in_game
     && all.every(d => d.filter(x => (x.dungeons || []).some(g => g === "イベント限定" || g === "イベントアイテム")).every(x => x.in_game === UNLOCKED.includes(x.name)));
-  console.log(ok?"OK":"NG", "今のゲームにあるもの：武器41/50・防具34/41・道具43/48、イベント限定はイベントで解禁されたもの（桜餅・チョコ3種・アニバーサリーソード・メイル）だけ「ある」"); if(!ok) bad++;
+  console.log(ok?"OK":"NG", "今のゲームにあるもの：武器41/50・防具34/41・道具66/75、イベント限定はイベントで解禁されたもの（桜餅・チョコ3種・アニバーサリーソード・メイル）だけ「ある」"); if(!ok) bad++;
 }
 process.exitCode = bad ? 1 : 0;

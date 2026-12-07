@@ -1,7 +1,10 @@
 (function(){
   const W = JSON.parse(document.getElementById("data-w").textContent).filter(x=>x.base.atk!==null);
   const A = JSON.parse(document.getElementById("data-a").textContent).filter(x=>x.base.def!==null);
-  const I = JSON.parse(document.getElementById("data-i").textContent);
+  // 道具は、計算に使うものだけを選べるようにする：ステータスか出発時レベルを変えるもの、効果がランダムなもの（チョコ3種。選ぶと計算に入れない旨を出す）、
+  // 銀の宝箱を開けるもの（銀の鍵。沈没船の判定に使う）。煙玉・酒・金の鍵などは装備図鑑だけに出す（2026-12、メンテナーが貼った wiki の表から足した分）
+  const I = JSON.parse(document.getElementById("data-i").textContent)
+    .filter(x => changesStats(x) || /ランダム/.test(x.base_text || "") || opensSilver(null, null, [x]));
   const R = JSON.parse(document.getElementById("data-r").textContent);
   const TG = JSON.parse(document.getElementById("data-t").textContent);   // 目標ステータス（ダンジョンごと。{name, note?, floors:[{floor, lv, need}]}）
   const $ = id => document.getElementById(id);
@@ -14,11 +17,11 @@
   // 選択肢と候補の一覧のまとまり。武器・防具はレア度ごと。道具は葉・大葉・実・熟実・グミ・キャンディを種類ごと（レア度は見ない）に
   // まとめ、それ以外はレア度ごと（メンテナー判断：道具はレア度を意識しない）。データにあるまとまりだけを、種類→☆の小さい順に並べる
   const KINDS = [["葉","の木の葉"], ["大葉","の木の大葉"], ["実","の木の実"], ["熟実","の木の熟実"], ["グミ","グミ"], ["キャンディ","キャンディ"]];   // [名前, 道具の名前の終わり]
-  const groupName = (x, byKind) => (byKind && (KINDS.find(([, end]) => x.name.endsWith(end)) || [])[0]) || "☆" + (x.rarity ?? "？");   // レア度が分からないもの（銀の鍵など）は「☆？」
+  const groupName = (x, byKind) => (byKind && (KINDS.find(([, end]) => x.name.endsWith(end)) || [])[0]) || "☆" + x.rarity;
   function groupsOf(list, byKind){                            // [[まとまりの名前, [[装備, 番号]…]]…]。中は元の順
     const g = new Map();
     list.forEach((x, idx) => { const n = groupName(x, byKind); if (!g.has(n)) g.set(n, []); g.get(n).push([x, idx]); });
-    const order = n => { const k = KINDS.findIndex(([m]) => m === n); return k >= 0 ? k - KINDS.length : n === "☆？" ? 1e9 : +n.slice(1); };
+    const order = n => { const k = KINDS.findIndex(([m]) => m === n); return k >= 0 ? k - KINDS.length : +n.slice(1); };
     return [...g].sort((p, q) => order(p[0]) - order(q[0]));
   }
   function fill(sel, list, none, byKind){
@@ -106,9 +109,9 @@
   const FIELDS = ["w","we","a","ae","i1","i2","w1","w2","wse","a1","a2","ase"];
   const PICKS = ["w","a","i1","i2","w1","w2","a1","a2"];
   const listFor = k => k[0]==="i" ? I : listOf(k);
-  // 名前で保存する前の保存内容は、道具を番号で持っている。その並びは、グミ・キャンディを戻した今の並びと同じ。
-  // 道具の行を途中に足したり消したりするときは、ここを前の並び（今の46件）のまま残す
-  const OLD_ITEMS = I.map(g=>g.name);
+  // 名前で保存する前の保存内容は、道具を番号で持っている。その並びは、グミ・キャンディを戻した今の並びの先頭46件と同じ
+  // （そのあとの道具は後ろに足したので、番号はずれない）。道具の行を途中に足したり消したりするときは、ここを前の並びのまま残す
+  const OLD_ITEMS = I.slice(0, 46).map(g=>g.name);
   function save(){
     const s = {mode};
     sw.saveTo(s);                                             // 総当たりの欄（入れ替える欄・条件）
