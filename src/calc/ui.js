@@ -14,11 +14,11 @@
   // 選択肢と候補の一覧のまとまり。武器・防具はレア度ごと。道具は葉・大葉・実・熟実・グミ・キャンディを種類ごと（レア度は見ない）に
   // まとめ、それ以外はレア度ごと（メンテナー判断：道具はレア度を意識しない）。データにあるまとまりだけを、種類→☆の小さい順に並べる
   const KINDS = [["葉","の木の葉"], ["大葉","の木の大葉"], ["実","の木の実"], ["熟実","の木の熟実"], ["グミ","グミ"], ["キャンディ","キャンディ"]];   // [名前, 道具の名前の終わり]
-  const groupName = (x, byKind) => (byKind && (KINDS.find(([, end]) => x.name.endsWith(end)) || [])[0]) || "☆" + x.rarity;
+  const groupName = (x, byKind) => (byKind && (KINDS.find(([, end]) => x.name.endsWith(end)) || [])[0]) || "☆" + (x.rarity ?? "？");   // レア度が分からないもの（銀の鍵など）は「☆？」
   function groupsOf(list, byKind){                            // [[まとまりの名前, [[装備, 番号]…]]…]。中は元の順
     const g = new Map();
     list.forEach((x, idx) => { const n = groupName(x, byKind); if (!g.has(n)) g.set(n, []); g.get(n).push([x, idx]); });
-    const order = n => { const k = KINDS.findIndex(([m]) => m === n); return k >= 0 ? k - KINDS.length : +n.slice(1); };
+    const order = n => { const k = KINDS.findIndex(([m]) => m === n); return k >= 0 ? k - KINDS.length : n === "☆？" ? 1e9 : +n.slice(1); };
     return [...g].sort((p, q) => order(p[0]) - order(q[0]));
   }
   function fill(sel, list, none, byKind){
@@ -66,6 +66,8 @@
     if (x.base_text) p.push(strip(x.base_text));
     if (x.growth_text) p.push("成長 " + x.growth_text);
     if (isRandom(x)) p.push("※この効果は計算に入れていません");
+    // ステータス以外の効果（短冊(白)の各階のHP回復、銀の鍵）。銀の鍵はダンジョンの判定に使い、それ以外は計算に入れない
+    if (x.effect) p.push(x.effect + (opensSilver(null, null, [x]) ? "" : "（計算には入れていません）"));
     return p.join(" ／ ");
   }
   function duration(min){

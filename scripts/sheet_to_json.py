@@ -3,7 +3,7 @@ import pathlib, sys
 R = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(R/"scripts"))
 import json, re
-from raw_sheet import WEAPONS, ARMORS, ITEMS
+from raw_sheet import WEAPONS, ARMORS, ITEMS, ITEMS_WIKI
 KEYS = ["hp","atk","def","eva","luk"]
 isnum = lambda t: re.fullmatch(r"-?\d+", t) is not None
 
@@ -22,7 +22,7 @@ def split_prices(nums):
             return p, s
     raise ValueError(nums)
 
-def rarity(t): return int(t.replace("☆", ""))
+def rarity(t): return None if t == "？" else int(t.replace("☆", ""))   # 「？」はレア度が分からないもの
 
 def equip(raw, power_key):
     out = []
@@ -49,10 +49,12 @@ def equip(raw, power_key):
 
 DUNGEON_ALIAS = {"鍛": "森"}   # 道具の元の表は鍛錬の森を「鍛」と書く。武器・防具の「森」にそろえる（メンテナー判断）
 
-def items(raw):
+def items(raw, effect=False):
+    # effect：最後の列が「ステータス以外の効果」（ITEMS_WIKI）。あれば "effect" に入れる
     out = []
     for line in raw.splitlines():
         tok = line.split(",")
+        eff = tok.pop() if effect else None
         name = tok[0]
         btxt, base, i = take_stats(tok, 1)
         gtxt, growth, i = take_stats(tok, i)
@@ -62,7 +64,7 @@ def items(raw):
         dungeons, r = [DUNGEON_ALIAS.get(d, d) for d in tok[j:-1]], rarity(tok[-1])
         out.append({"rarity": r, "name": name, "base_text": btxt, "base": base,
                     "growth_text": gtxt, "growth": growth,
-                    "dungeons": dungeons, "price": price, "sell_price": sell})
+                    "dungeons": dungeons, "price": price, "sell_price": sell, **({"effect": eff} if eff else {})})
     return out
 
 W = equip(WEAPONS, "base_attack")
@@ -74,7 +76,7 @@ W.append({"rarity":2,"name":"ふるびた剣2","base_attack":None,"max_enhance":
 A.append({"rarity":2,"name":"ふるびた鎧2","base_defense":None,"max_enhance":None,"base_text":None,
           "base":{"hp":0,"atk":0,"def":None,"eva":0,"luk":0},"growth_text":None,"growth":unk(),
           "ability":None,"dungeons":[],"price":5000,"sell_price":500,"note":"元データ不明(？)、注記*7"})
-I = items(ITEMS)
+I = items(ITEMS) + items(ITEMS_WIKI, effect=True)
 
 # 今のゲームにないもの（データは前作の wiki の写しなので、今のゲームにないものも入っている。メンテナー確認、#16）
 # ここにないものは in_game: true。今のゲームに出たら、ここから名前を消す
@@ -85,7 +87,7 @@ NOT_IN_GAME = {
     "armor":  ["ふるびた鎧2",                        # 忍装束・黒霧の衣・正宗紋の鎧は忍の館（2026-11）、チェインメイル・甲冑・漆黒の鎧は漆黒の古城（2026-11）で解禁
                "オニのパンツ", "菱餅大鎧", "クッキーメイル", "端午の鎧", "キッズマント", "ターキーメイル"],
                                                     # イベント限定の6件（アニバーサリーメイルはイベントで解禁、2026-12）
-    "item":   ["クリスマスケーキ", "短冊(赤)", "短冊(青)", "短冊(黄)"],                # 桜餅・チョコ3種はイベントで解禁（2026-10）、熟実5種は忍の館で解禁（2026-11）
+    "item":   ["クリスマスケーキ", "短冊(赤)", "短冊(青)", "短冊(黄)", "短冊(白)"],                # 桜餅・チョコ3種はイベントで解禁（2026-10）、熟実5種は忍の館で解禁（2026-11）
 }
 for kind, d in [("weapon", W), ("armor", A), ("item", I)]:
     names = {x["name"] for x in d}

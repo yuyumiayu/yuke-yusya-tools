@@ -23,24 +23,34 @@ function sweepUI(env){
 
   // ===== 候補 =====
   const CK = "yuke-calc-cands";                               // 候補から外した装備・道具・プリセットの名前と、指定した強化値（enh）
-  const CL = {w:W, a:A, i:I.filter(x => !isRandom(x))};
-  const rnd = I.filter(isRandom).map(x => x.name);
-  $("ci-note").hidden = !rnd.length;
-  $("ci-note").textContent = `${rnd.join("・")}は効果がランダムなので入れていません。`;
+  // 道具の候補には、効果がランダムなもの（チョコ3種）と、ステータスも出発時レベルも変えないもの（銀の鍵。engine.js changesStats）を入れない
+  const CL = {w:W, a:A, i:I.filter(x => !isRandom(x) && changesStats(x))};
+  const rnd = I.filter(isRandom).map(x => x.name), same = I.filter(x => !isRandom(x) && !changesStats(x)).map(x => x.name);
+  $("ci-note").hidden = !rnd.length && !same.length;
+  $("ci-note").textContent = [rnd.length && `${rnd.join("・")}は効果がランダムなので`, same.length && `${same.join("・")}はステータスが変わらないので`]
+    .filter(Boolean).join("、") + "入れていません。";
   // 保存内容は形を確かめてから使う（強化値は0以上の整数だけ）。
   // 保存がない（初めて使う）ときは、今のゲームにあるものだけを候補にする（メンテナー判断、2026-12。保存がある人はそのまま）
   const strs = v => Array.isArray(v) ? v.filter(x => typeof x === "string") : [];
   const enhs = v => Object.fromEntries(Object.entries(v && typeof v === "object" ? v : {}).filter(([, x]) => Number.isInteger(x) && x >= 0));
   const notInGame = t => CL[t].filter(x => x.in_game === false).map(x => x.name);
-  let off = {w:notInGame("w"), a:notInGame("a"), i:notInGame("i"), enh:{w:{}, a:{}}, pre:{w:[], a:[]}};
+  // 保存のあとでマスタに足した「今のゲームにない」ものも外す。保存には、そのとき候補の一覧にあった名前（known）を入れておく。
+  // known がない古い保存では、known を入れる前に足したもの（ADDED）を新しいものとみなし、すぐ known 付きで保存し直す
+  const ADDED = ["短冊(白)"];
+  const allNames = t => CL[t].map(x => x.name);
+  let off = {w:notInGame("w"), a:notInGame("a"), i:notInGame("i"), enh:{w:{}, a:{}}, pre:{w:[], a:[]}}, resave = false;
   try{ const raw = localStorage.getItem(CK);
-    if (raw != null){ const s = JSON.parse(raw) || {}, p = s.pre && typeof s.pre === "object" ? s.pre : {};
-      off = {w:strs(s.w), a:strs(s.a), i:strs(s.i), enh:{w:enhs(s.enh && s.enh.w), a:enhs(s.enh && s.enh.a)}, pre:{w:strs(p.w), a:strs(p.a)}}; } }catch(e){}
+    if (raw != null){ const s = JSON.parse(raw) || {}, p = s.pre && typeof s.pre === "object" ? s.pre : {}, kn = s.known && typeof s.known === "object" ? s.known : null;
+      off = {w:strs(s.w), a:strs(s.a), i:strs(s.i), enh:{w:enhs(s.enh && s.enh.w), a:enhs(s.enh && s.enh.a)}, pre:{w:strs(p.w), a:strs(p.a)}};
+      ["w", "a", "i"].forEach(t => { const k = kn ? strs(kn[t]) : allNames(t).filter(n => !ADDED.includes(n));
+        notInGame(t).forEach(n => { if (!k.includes(n) && !off[t].includes(n)) off[t].push(n); }); });
+      resave = !kn; } }catch(e){}
   const candsOf = t => CL[t].filter(x => !off[t].includes(x.name));
   const PRE_G = "プリセット";                                  // 候補の一覧のまとまりの名前
   const presetsOf = t => t === "i" ? [] : env.presetsOf(t);
   const presetsOn = t => presetsOf(t).filter(p => !off.pre[t].includes(p.name)).map(p => presetGear(t, p)).filter(Boolean);
-  const saveCands = () => { try{ localStorage.setItem(CK, JSON.stringify(off)); }catch(e){} };
+  const saveCands = () => { try{ localStorage.setItem(CK, JSON.stringify({...off, known:{w:allNames("w"), a:allNames("a"), i:allNames("i")}})); }catch(e){} };
+  if (resave) saveCands();
   // 強化値の欄は「強化値を指定」にチェックしたときだけ出す。指定してある装備は、ふだんは名前の右に「+40」と出す
   const enhEdit = {w:false, a:false};
   function fillCands(t){

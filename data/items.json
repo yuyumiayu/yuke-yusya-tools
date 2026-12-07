@@ -1355,5 +1355,57 @@
     "price": 10,
     "sell_price": 1,
     "in_game": false
+  },
+  {
+    "rarity": null,
+    "name": "短冊(白)",
+    "base_text": "HP+80",
+    "base": {
+      "hp": 80,
+      "atk": 0,
+      "def": 0,
+      "eva": 0,
+      "luk": 0
+    },
+    "growth_text": null,
+    "growth": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "eva": 0,
+      "luk": 0
+    },
+    "dungeons": [
+      "イベントアイテム"
+    ],
+    "price": 10,
+    "sell_price": 1,
+    "effect": "各階層のはじめにHP10回復",
+    "in_game": false
+  },
+  {
+    "rarity": null,
+    "name": "銀の鍵",
+    "base_text": null,
+    "base": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "eva": 0,
+      "luk": 0
+    },
+    "growth_text": null,
+    "growth": {
+      "hp": 0,
+      "atk": 0,
+      "def": 0,
+      "eva": 0,
+      "luk": 0
+    },
+    "dungeons": [],
+    "price": 10000,
+    "sell_price": 1000,
+    "effect": "銀の宝箱を開ける",
+    "in_game": true
   }
 ]

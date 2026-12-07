@@ -33,6 +33,10 @@ function mods(weapon, armor, items){
 const opensSilver = (weapon, armor, items) =>
   [weapon, armor].some(g => g && /銀(&金)?の鍵解錠/.test(g.ability || "")) || (items || []).some(i => i && /銀の鍵/.test(i.name));
 
+// ===== 道具がステータスか出発時レベルを変えるか（総当たりの候補に入れるかに使う） =====
+// 出発時補正・成長補正のどれかが0でない、力餅、または「経験値+N」があるとき。銀の鍵は変えない
+const changesStats = x => !!x && (K.some(k => x.base[k] || x.growth[k]) || isMochi(x) || startExp(null, null, [x]) > 0);
+
 // ===== 出発時レベル（経験値） =====
 // 必要経験値（累計）。メンテナーが調べた経験値テーブル（一部）より。10×(Lv−1)² の形。
 const EXP_TABLE = [[2,10],[3,40],[4,90],[5,160],[6,250]];
@@ -134,4 +138,4 @@ function synth(g1, e1, g2, e2, bless){
     cost: Math.round((g1.price + g2.price) * (rarity * 0.2 + enhSum * 0.02)),
   };
 }
-if (typeof module !== "undefined") module.exports = {build, forest, synth, resonances, startExp, startLevel, K, MOCHI_ONCE, isMochi, opensSilver};
+if (typeof module !== "undefined") module.exports = {build, forest, synth, resonances, startExp, startLevel, K, MOCHI_ONCE, isMochi, opensSilver, changesStats};
