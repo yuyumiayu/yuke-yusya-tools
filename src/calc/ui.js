@@ -241,23 +241,26 @@
 
   // ===== 目標ステータス（data/targets.json） =====
   // 目標のレベルでの値を A（と B）について出す。届かない値は赤にして、足りない分を添える
-  // ダンジョン1つ分の表。行が階（階の下にその階のレベル）、値は「今の値/必要な値」で、足りない値は赤。右に達成／未達。
-  // 必要な値がないステータスの列は出さない。sets：[[印, 計算結果]…]（2つのときは階ごとに A・B の2行）。スクショ用画面でも使う
+  // ダンジョン1つ分の表。行が階（その階のレベルを添える）、値は「今の値/必要な値」で、足りない値は赤。右に達成／未達。
+  // 必要な値がないステータスの列は出さない。sets：[[印, {s, r}]…]（2つのときは階ごとに A・B の2行）。スクショ用画面でも使う。
+  // 銀の宝箱を開けられるセット（engine.js opensSilver）は、到達レベル（lv_silver）で判定し、レベルを金色にする
   function goalHtml(d, sets){
     const ks = K.filter(k => d.floors.some(f => f.need[k] != null)), two = sets.length > 1;
-    const rows = d.floors.map(f => sets.map(([c, r], j) => {
-      const s = r.at(f.lv), ok = ks.every(k => f.need[k] == null || s[k] >= f.need[k]);
-      return `<tr${j ? ' class="sub"' : ""}>${j ? "" : `<td class="f" rowspan="${sets.length}">${esc(f.floor)}<span class="lv">Lv${f.lv}</span></td>`}` +
-        (two ? `<td class="ab"><span class="bdg">${c}</span></td>` : "") +
+    const silver = sets.map(([, x]) => opensSilver(x.s.ws.g, x.s.as.g, x.s.its));
+    const lvTag = (f, j) => { const sv = silver[j] && f.lv_silver != null; return `<span class="lv${sv ? " sv" : ""}">Lv${sv ? f.lv_silver : f.lv}</span>`; };
+    const rows = d.floors.map(f => sets.map(([c, x], j) => {
+      const sv = silver[j] && f.lv_silver != null, s = x.r.at(sv ? f.lv_silver : f.lv), ok = ks.every(k => f.need[k] == null || s[k] >= f.need[k]);
+      return `<tr${j ? ' class="sub"' : ""}>${j ? "" : `<td class="f" rowspan="${sets.length}">${esc(f.floor)}${two ? "" : lvTag(f, 0)}</td>`}` +
+        (two ? `<td class="ab"><span class="bdg">${c}</span>${lvTag(f, j)}</td>` : "") +
         ks.map(k => f.need[k] == null ? "<td></td>" : `<td${s[k] >= f.need[k] ? "" : ' class="ng"'}>${s[k]}<span class="nd">/${f.need[k]}</span></td>`).join("") +
         `<td class="r ${ok ? "ok" : "ng"}">${ok ? "達成" : "未達"}</td></tr>`;
     }).join("")).join("");
     return `<div class="dg"><h3>${esc(d.name)}</h3>${d.note ? `<p class="dn">${esc(d.note)}</p>` : ""}<table class="stat"><thead><tr><th>階</th>${two ? '<th class="ab"></th>' : ""}` +
       ks.map(k => `<th>${LBL[k]}</th>`).join("") + `<th></th></tr></thead><tbody>${rows}</tbody></table></div>`;
   }
-  function renderGoals(ra, rb){
+  function renderGoals(A, B){
     $("goal").hidden = !TG.length;
-    $("goals").innerHTML = TG.map(d => goalHtml(d, [["A", ra], ...(rb ? [["B", rb]] : [])])).join("");
+    $("goals").innerHTML = TG.map(d => goalHtml(d, [["A", A], ...(B ? [["B", B]] : [])])).join("");
   }
 
   let cur = null;                                             // 今の選択（総当たりで固定する欄に使う）
@@ -321,7 +324,7 @@
     const A = sh === "a" ? here : other, B = sh === "a" ? other : here;
     abNow = {A, B};                                           // スクショ用画面が使う
     renderAB(A, B);
-    renderGoals(A.r, B && B.r);
+    renderGoals(A, B);
     sw.info();
     save();
   }

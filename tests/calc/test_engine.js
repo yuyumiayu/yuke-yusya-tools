@@ -1,4 +1,4 @@
-const {build, forest, synth, resonances, startLevel, MOCHI_ONCE, isMochi} = require("../../src/calc/engine.js");
+const {build, forest, synth, resonances, startLevel, MOCHI_ONCE, isMochi, opensSilver} = require("../../src/calc/engine.js");
 const W = require("../../data/weapons.json"), A = require("../../data/armors.json"), I = require("../../data/items.json");
 const w = n => W.find(x=>x.name===n), a = n => A.find(x=>x.name===n), i = n => I.find(x=>x.name===n);
 const ab = {生大:"生命の木の大葉",体大:"体力の木の大葉",豪大:"豪腕の木の大葉",守大:"守りの木の大葉",守実:"守りの木の実",護大:"守護の木の大葉"};
@@ -72,6 +72,14 @@ console.log(`${total-bad}/${total} rows match`);
     const ok = JSON.stringify(got.names)===JSON.stringify(names) && Object.keys(exp).every(k=>got.s[k]===exp[k]);
     console.log(ok?"OK":"NG", "共鳴", label, got.names.join("/"), JSON.stringify(got.s)); if(!ok) bad++;
   }
+}
+// ===== 銀の宝箱を開けられるか（opensSilver。沈没船の到達レベル） =====
+{
+  const sw = synth(w("銀の剣"),15,w("正宗"),500,0).gear;
+  const ok = opensSilver(w("銀の剣"), null, []) && opensSilver(w("盗賊のナイフ"), a("鉄の鎧"), []) && opensSilver(sw, null, [])
+    && !opensSilver(w("金の剣"), null, []) && !opensSilver(w("ダイヤのナイフ"), null, []) && !opensSilver(w("正宗"), a("ハイランドメイル"), [i("力餅")])
+    && opensSilver(null, null, [{name:"銀の鍵"}]) && !opensSilver(null, null, [null, null]);
+  console.log(ok?"OK":"NG", "銀の宝箱：銀の鍵解錠・銀&金の鍵解錠・合成の素材・道具「銀の鍵」なら開けられる、金・ダイヤだけでは開けられない"); if(!ok) bad++;
 }
 // ===== 力餅を2つ持ったとき（MOCHI_ONCE。実機では効果が1つ分。docs/実機テスト.md #12） =====
 {
@@ -204,6 +212,7 @@ console.log(`${total-bad}/${total} rows match`);
   const T = require("../../data/targets.json"), KS = ["hp","atk","def","eva","luk"];
   // ダンジョンごと：{name, note?（注意事項）, floors:[{floor, lv, need}]}。名前は重ならない（スクショ用画面の選択肢に名前を使う）
   const floorOK = f => typeof f.floor === "string" && f.floor && Number.isInteger(f.lv) && f.lv >= 1 && f.lv <= 99
+    && (f.lv_silver === undefined || (Number.isInteger(f.lv_silver) && f.lv_silver >= f.lv && f.lv_silver <= 99))   // 銀の宝箱を開けられるときの到達レベル
     && f.need && Object.keys(f.need).length > 0 && Object.entries(f.need).every(([k, v]) => KS.includes(k) && Number.isInteger(v) && v > 0);
   const ok = Array.isArray(T) && T.length > 0 && new Set(T.map(d => d.name)).size === T.length
     && T.every(d => typeof d.name === "string" && d.name && (d.note === undefined || (typeof d.note === "string" && d.note))

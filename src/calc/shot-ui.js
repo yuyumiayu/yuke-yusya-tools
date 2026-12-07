@@ -6,7 +6,7 @@ function shotUI(env){
   const {$, esc, TG} = env;
   const SITE = "yuyumiayu.github.io/yuke-yusya-tools";        // カードの右下に出すアドレス（貼ったのを見た人がツールにたどり着けるように）
   const KEY_FOREST = [8, 10, 12, 14];                          // 森の採点に使うレベル（出発時レベルと合わせて金色）
-  const LVS = [8, 10, 12, 14, 50];                             // レベルごとの値に出すレベル（出発時レベルと、選んだダンジョンの各階のレベルを足す）
+  const LVS = [8, 10, 12, 14, 50];                             // レベルごとの値に出すレベル（出発時レベルを足す。ダンジョンの各階のレベルは表に判定があるので足さない）
   const ST = [["hp","HP"],["atk","攻"],["def","防"],["eva","回"],["luk","運"]];
   let opt = {set:"A", dun:"forest", lv:true};                  // set：A／B／AB、dun："forest"・"t:ダンジョンの名前"・""（出さない）
 
@@ -59,14 +59,13 @@ function shotUI(env){
           `<span></span><span class="cc ok">${cut(A).replace("<br>", " ")}</span><span class="cc ok">${cut(B).replace("<br>", " ")}</span></div>`
         : `<div class="ss-d ss-f"><span class="lab">鍛錬の森 4F</span><span class="n">${X.f.score}</span><span class="of">/ 99</span><span class="c ok">${cut(X)}</span></div>`;
     } else if (t){
-      dun = `<div class="ss-d">${env.goalHtml(t, two ? [["A", A.r], ["B", B.r]] : [["", X.r]])}</div>`;
+      dun = `<div class="ss-d">${env.goalHtml(t, two ? [["A", A], ["B", B]] : [["", X]])}</div>`;
     }
-    // レベルごとの値（出発時レベル・8・10・12・14・50 と、選んだダンジョンの各階のレベル）
+    // レベルごとの値（出発時レベル・8・10・12・14・50）。森を選んだときは採点に使うレベルを金色にする
     let lv = "";
     if (opt.lv){
-      const fl = t ? t.floors.map(f => f.lv) : [];
-      const start = X.r.start || 1, key = new Set(opt.dun === "forest" ? [start, ...KEY_FOREST] : fl);
-      const L = [...new Set([start, ...LVS, ...fl])].filter(v => v >= start && v <= 99).sort((x, y) => x - y);
+      const start = X.r.start || 1, key = new Set(opt.dun === "forest" ? [start, ...KEY_FOREST] : []);
+      const L = [...new Set([start, ...LVS])].filter(v => v >= start && v <= 99).sort((x, y) => x - y);
       const dif = (v, w) => { const d = v - w; return d ? `<small class="${d > 0 ? "ok" : "ng"}">${d > 0 ? "+" : "−"}${Math.abs(d)}</small>` : ""; };
       lv = `<table class="ss-lv"><thead><tr><th>Lv</th>${ST.map(([, n]) => `<th>${n}</th>`).join("")}</tr></thead><tbody>` +
         L.map(v => { const s = X.r.at(v), o = two ? B.r.at(v) : null;

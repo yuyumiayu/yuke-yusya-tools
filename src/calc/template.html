@@ -215,8 +215,10 @@ td.lbl{font-family:inherit;font-size:13px;color:var(--muted)}
 .dg td.ng{color:var(--ng)}
 .dg td.r{font-family:inherit;font-size:12.5px}
 .dg td.f{font-family:inherit;font-size:13px;color:var(--text);vertical-align:middle}
-.dg td.f .lv{display:block;font-size:11px;color:var(--muted)}
-.dg td.ab{width:1.8em;padding-left:0;padding-right:0;text-align:center}
+.dg .lv{display:block;font-size:11px;color:var(--muted);line-height:1.2}
+.dg .lv.sv{color:var(--gold)}                               /* 銀の宝箱を開けられるときの到達レベル */
+.dg td.ab .lv{display:inline;font-size:10.5px;margin-left:3px}   /* A・B のときは印の右に */
+.dg td.ab{padding-left:0;padding-right:0;text-align:left;white-space:nowrap}
 .dg tr.sub td{border-top:0}
 @media (prefers-reduced-motion:no-preference){ .bar i{transition:width .25s} }
 </style>

@@ -27,6 +27,12 @@ function mods(weapon, armor, items){
   return m;
 }
 
+// ===== 銀の宝箱を開けられるか（沈没船の到達レベルに使う） =====
+// 装備のアビリティ「銀の鍵解錠」「銀&金の鍵解錠」（合成なら素材のどちらか）、または道具「銀の鍵」を持っているとき。
+// 金・ダイヤの鍵解錠だけでは開けられない（鍵なしと同じ。メンテナー確認）
+const opensSilver = (weapon, armor, items) =>
+  [weapon, armor].some(g => g && /銀(&金)?の鍵解錠/.test(g.ability || "")) || (items || []).some(i => i && /銀の鍵/.test(i.name));
+
 // ===== 出発時レベル（経験値） =====
 // 必要経験値（累計）。メンテナーが調べた経験値テーブル（一部）より。10×(Lv−1)² の形。
 const EXP_TABLE = [[2,10],[3,40],[4,90],[5,160],[6,250]];
@@ -128,4 +134,4 @@ function synth(g1, e1, g2, e2, bless){
     cost: Math.round((g1.price + g2.price) * (rarity * 0.2 + enhSum * 0.02)),
   };
 }
-if (typeof module !== "undefined") module.exports = {build, forest, synth, resonances, startExp, startLevel, K, MOCHI_ONCE, isMochi};
+if (typeof module !== "undefined") module.exports = {build, forest, synth, resonances, startExp, startLevel, K, MOCHI_ONCE, isMochi, opensSilver};
