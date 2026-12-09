@@ -1,4 +1,4 @@
-const {build, forest, synth, resonances, startLevel, MOCHI_ONCE, isMochi, opensSilver, changesStats} = require("../../src/calc/engine.js");
+const {build, forest, synth, resonances, startLevel, MOCHI_ONCE, isMochi, opensSilver, changesStats, modKeys} = require("../../src/calc/engine.js");
 const W = require("../../data/weapons.json"), A = require("../../data/armors.json"), I = require("../../data/items.json");
 const w = n => W.find(x=>x.name===n), a = n => A.find(x=>x.name===n), i = n => I.find(x=>x.name===n);
 const ab = {生大:"生命の木の大葉",体大:"体力の木の大葉",豪大:"豪腕の木の大葉",守大:"守りの木の大葉",守実:"守りの木の実",護大:"守護の木の大葉"};
@@ -92,6 +92,14 @@ console.log(`${total-bad}/${total} rows match`);
     && i("銀の鍵").rarity === 3 && i("銀の鍵").dungeons.join() === "沈" && i("ツチノコ酒").dungeons.join() === "忍,サ40"
     && I.every(x => !/\*\d/.test(x.effect || ""));
   console.log(ok?"OK":"NG", "道具：wiki の表から足した道具でステータスが変わるのは短冊(白)（出発時HP+80）だけ、銀の鍵は☆3・沈、効果に注釈なし"); if(!ok) bad++;
+}
+// ===== 倍率にかかわる装備・道具（modKeys。画面の「太陽の鎧・力餅（武器の基本値 ×2.3）」の元） =====
+{
+  const k = x => modKeys(x).join();
+  const got = [w("光輝の剣"), w("桜橘の刀"), w("オニの金棒"), a("太陽の鎧"), a("オニのパンツ"), i("力餅"), w("正宗"), i("経験の木の葉"), null].map(k);
+  const sw = synth(w("光輝の剣"), 0, w("オニの金棒"), 0, 0).gear;     // 合成は両方のアビリティ
+  const ok = got.join("|") === "aBase|aBase|aGrow|wBase|wGrow|wBase|||" && k(sw) === "aBase,aGrow";
+  console.log(ok?"OK":"NG", "倍率の元：光輝の剣・桜橘の刀→防具の基本値、オニの金棒→防具の成長補正、太陽の鎧・力餅→武器の基本値、オニのパンツ→武器の成長補正", got.join("|"), k(sw)); if(!ok) bad++;
 }
 // ===== 力餅を2つ持ったとき（MOCHI_ONCE。実機では効果が1つ分。docs/実機テスト.md #12） =====
 {
