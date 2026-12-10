@@ -198,6 +198,9 @@ td.lbl{font-family:inherit;font-size:13px;color:var(--muted)}
 .ss-lv{margin:8px 0 4px;font-size:13px;border-top:1px dashed #ffffff33}
 .ss-lv th,.ss-lv td{padding:2px 4px} .ss-lv td{font-size:13.5px}
 .ss-lv tr.key td{color:var(--gold)} .ss-lv td small{display:block;font-size:10px;line-height:1}
+.ss-lv{table-layout:fixed} .ss-lv th:first-child{width:76px}   /* 内訳とレベルの値で列をそろえる */
+.ss-st{margin:0 0 4px} .ss-st td.lbl{text-align:left;color:var(--muted);font-size:12px;white-space:nowrap}
+.ss-fx{margin:0 0 6px;font-size:11px;line-height:1.5;color:var(--muted)}
 .ss-u{text-align:right;font-size:10.5px;color:var(--muted);margin-top:6px}
 .ss-btns{display:flex;gap:10px}
 .ss-btns button{font:inherit;font-size:14px;color:var(--ink);background:transparent;border:2px solid var(--ink-soft);border-radius:6px;padding:6px 18px;cursor:pointer}
@@ -372,6 +375,7 @@ td.lbl{font-family:inherit;font-size:13px;color:var(--muted)}
     <h2 id="ss-h">スクショ用画面</h2>
     <div class="row"><span class="lab" id="ss-set">出すセット</span><div class="abseg" role="group" aria-labelledby="ss-set"><button type="button" data-ss="A">A だけ</button><button type="button" data-ss="B">B だけ</button><button type="button" data-ss="AB">A と B</button></div></div>
     <div class="row"><label class="lab" for="ssDun">ダンジョン別の推奨ステータス</label><select id="ssDun"></select></div>
+    <div class="row"><label class="ck"><input type="checkbox" id="ssSt"> ステータスの内訳を出す</label></div>
     <div class="row"><label class="ck"><input type="checkbox" id="ssLv"> レベルごとの値を出す</label></div>
     <div class="go"><button type="button" id="ssCancel">閉じる</button><button type="button" class="p" id="ssShow">表示</button></div>
   </div>

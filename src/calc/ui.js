@@ -51,6 +51,22 @@
   }
   const sgn = v => (v>0?"+":"") + v;
   const fmt = v => Number.isInteger(v) ? String(v) : v.toFixed(1);
+  // ステータスの内訳：表の行 [キー, 名前, 値, 表示] と、表の下に出す効果の文。スクショ用画面でも使う。
+  // 効果の文は「元になった装備・道具（効果）」の形（例：経験の木の葉（出発時レベル3）。2026-12、メンテナー判断）。s は {ws, as, its}
+  function breakdown(r, s){
+    const rows = [["base", "基本値", r.base, sgn], ["corr", "成長補正", r.corr, sgn], ["lv1", "Lv1", r.at(1), String], ["grow", "成長値", r.grow, fmt]];
+    if (K.some(k=>r.resBase[k])) rows.splice(1, 0, ["res", "うち共鳴", r.resBase, sgn]);
+    if (r.start > 1) rows.splice(rows.length-1, 0, ["start", `出発時 Lv${r.start}`, r.at(r.start), String]);
+    const src = [s.ws.g, s.as.g, ...s.its].filter(Boolean);
+    const from = f => [...new Set(src.filter(f).map(x => x.name))].join("・");   // 力餅2つは1つにまとめる
+    const m = r.mods, fx = [];
+    [["wBase", "武器の基本値"], ["wGrow", "武器の成長補正"], ["aBase", "防具の基本値"], ["aGrow", "防具の成長補正"]].forEach(([k, n]) => {
+      if (m[k] !== 1) fx.push(`${from(x => modKeys(x).includes(k))}（${n} ×${fmt(m[k])}）`); });
+    if (r.exp) fx.push(`${from(x => startExp(null, null, [x]) > 0)}（出発時レベル${r.start}）`);
+    if (r.kago.atk) fx.push("戦いの神様の加護（武器なし。攻+2〜3、計算は+2.5）");
+    if (r.kago.def) fx.push("守りの神様の加護（防具なし。防+2〜3、計算は+2.5）");
+    return {rows, fx};
+  }
   const vecText = (v, main) => K.filter(k=>k!==main && v[k]!==0).map(k=>LBL[k]+sgn(v[k])).join(" ");
   const strip = s => s.replace(/\*\d+/g,"");
   function gearHint(x, main){
@@ -283,15 +299,8 @@
     }
     const res = resonances(ws.g, as.g, R);
     const r = build(ws.g, ws.e, as.g, as.e, [i1,i2], res);
-    const m = r.mods, fx = [];
-    if (m.wBase!==1) fx.push(`武器の基本値 ×${fmt(m.wBase)}`);
-    if (m.wGrow!==1) fx.push(`武器の成長補正 ×${fmt(m.wGrow)}`);
-    if (m.aBase!==1) fx.push(`防具の基本値 ×${fmt(m.aBase)}`);
-    if (m.aGrow!==1) fx.push(`防具の成長補正 ×${fmt(m.aGrow)}`);
-    if (r.exp) fx.push(`出発時レベル Lv${r.start}（経験値+${r.exp}）`);
-    if (r.kago.atk) fx.push("戦いの神様の加護（武器なし。攻+2〜3、計算は+2.5）");
-    if (r.kago.def) fx.push("守りの神様の加護（防具なし。防+2〜3、計算は+2.5）");
-    $("fx").textContent = fx.length ? "効果中：" + fx.join("、") : "";
+    const bd = breakdown(r, {ws, as, its:[i1, i2]});
+    $("fx").textContent = bd.fx.join("、");
     const resTxt = x => x.calc && x.calc.pending ? `${x.name}（ステータスへの効果は未反映）`
       : x.calc ? `${x.name}（${x.effect}）` : x.name;
     $("rx").textContent = res.length ? "共鳴：" + res.map(resTxt).join("、") : "";
@@ -307,10 +316,7 @@
     $("bars").innerHTML = ["hp","atk","def"].map(k=>`<span>${LBL[k]}</span><span class="bar"><i style="width:${f.sub[k]/maxes[k]*100}%"></i></span><span class="v">${f.sub[k]}/${maxes[k]}</span>`).join("");
     $("crit").innerHTML = f.crit.map(c=>`<li class="${c.ok?"":"off"}"><span>${c.ok?"✓":"・"}</span><span class="pt">${c.pt}点</span><span>${LBL[c.key]} ${c.conds.map(([L,v],j)=>`Lv${L}≥${v}（${c.vals[j]}）`).join(" かつ ")}<small>${c.note}</small></span></li>`).join("");
 
-    const rows = [["基本値", r.base, sgn], ["成長補正", r.corr, sgn], ["Lv1", r.at(1), String], ["成長値", r.grow, fmt]];
-    if (K.some(k=>r.resBase[k])) rows.splice(1, 0, ["うち共鳴", r.resBase, sgn]);
-    if (r.start > 1) rows.splice(rows.length-1, 0, [`出発時 Lv${r.start}`, r.at(r.start), String]);
-    $("st").innerHTML = rows.map(([n,v,f2])=>`<tr><td class="lbl">${n}</td>${K.map(k=>`<td>${f2(v[k])}</td>`).join("")}</tr>`).join("");
+    $("st").innerHTML = bd.rows.map(([,n,v,f2])=>`<tr><td class="lbl">${n}</td>${K.map(k=>`<td>${f2(v[k])}</td>`).join("")}</tr>`).join("");
     // 欄に出ている方は欄から、もう一方は持っている装備から計算する
     const sh = shown(), ok = sh === "a" ? "b" : "a";
     sets[sh] = snapNow();
@@ -347,7 +353,7 @@
     presetsOf: t => presets[t], presetGear, cur: () => cur, render, save, putGear, putItem,
     beforeApply: () => { if (active === "b" && !sets.b) sets.b = snapNow(); }});   // B を選んでいて B がまだないときは、A をコピーした B に入れる
   // ===== スクショ用画面（shot-ui.js） =====
-  const shot = shotUI({$, esc, TG, goalHtml, ab: () => abNow, save});
+  const shot = shotUI({$, esc, TG, goalHtml, breakdown, ab: () => abNow, save});
 
   // 比較：A・B の切り替え（欄の装備を持ってから、もう一方を欄に入れる）、B を作る（A をコピー／空欄から）、B を消す
   document.querySelectorAll("[data-lvd]").forEach(b => b.addEventListener("click", () => { lvDiff = b.dataset.lvd === "1"; render(); }));

@@ -14,18 +14,19 @@ const mul = (v, r) => vec(k => r===1 ? v[k] : up(v[k]*r));
 // ゲームで直ったら false にする。計算・総当たりの組・画面の注意（ui.js）がこれに合わせて戻る
 const MOCHI_ONCE = true;
 const isMochi = x => !!x && /武器基本値100%増/.test(x.base_text || "");
+// 倍率のアビリティ：[アビリティ, 倍率のキー, 足す割合]。割合は足し算で合成する
+const AB_MODS = [[/防具基本値UP/, "aBase", 0.3], [/防具基本値2倍/, "aBase", 1.0], [/防具成長補正UP/, "aGrow", 0.5],
+                 [/武器基本値UP/, "wBase", 0.3], [/武器成長補正UP/, "wGrow", 0.5]];
 function mods(weapon, armor, items){
   const m = {wBase:1, wGrow:1, aBase:1, aGrow:1};
   const ab = [(weapon&&weapon.ability)||"", (armor&&armor.ability)||""].join("|");
-  if (/防具基本値UP/.test(ab)) m.aBase += 0.3;
-  if (/防具基本値2倍/.test(ab)) m.aBase += 1.0;
-  if (/防具成長補正UP/.test(ab)) m.aGrow += 0.5;
-  if (/武器基本値UP/.test(ab)) m.wBase += 0.3;
-  if (/武器成長補正UP/.test(ab)) m.wGrow += 0.5;
+  for (const [re, k, v] of AB_MODS) if (re.test(ab)) m[k] += v;
   let mochi = 0; for (const it of items) if (isMochi(it)) mochi++;
   m.wBase += MOCHI_ONCE ? Math.min(mochi, 1) : mochi;
   return m;
 }
+// 装備・道具1つが、どの倍率（mods のキー）にかかわるか。画面で「太陽の鎧（武器の基本値 ×1.3）」のように元を出すのに使う
+const modKeys = x => !x ? [] : [...AB_MODS.filter(([re]) => re.test(x.ability || "")).map(([, k]) => k), ...(isMochi(x) ? ["wBase"] : [])];
 
 // ===== 銀の宝箱を開けられるか（沈没船の到達レベルに使う） =====
 // 装備のアビリティ「銀の鍵解錠」「銀&金の鍵解錠」（合成なら素材のどちらか）、または道具「銀の鍵」を持っているとき。
@@ -138,4 +139,4 @@ function synth(g1, e1, g2, e2, bless){
     cost: Math.round((g1.price + g2.price) * (rarity * 0.2 + enhSum * 0.02)),
   };
 }
-if (typeof module !== "undefined") module.exports = {build, forest, synth, resonances, startExp, startLevel, K, MOCHI_ONCE, isMochi, opensSilver, changesStats};
+if (typeof module !== "undefined") module.exports = {build, forest, synth, resonances, startExp, startLevel, K, MOCHI_ONCE, isMochi, opensSilver, changesStats, modKeys};
