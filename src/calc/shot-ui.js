@@ -93,8 +93,9 @@ function shotUI(env){
           return `<tr class="${key.has(v) ? "key" : ""}"><td>${v}</td>${ST.map(([k]) => `<td>${s[k]}${o ? dif(s[k], o[k]) : ""}</td>`).join("")}</tr>`; }).join("") +
         `</tbody></table>`;
     }
-    const tag = two ? "小さい数字：B との差" : B ? (X === B ? "B" : "A") : "";
-    return `<div class="ss-t">ゆけ！勇者 成長予測<small>${tag}</small></div>${eq}${st}${dun}${lv}<div class="ss-u">${SITE}</div>`;
+    // 右上の注記は A と B のときだけ（A だけ・B だけのときは何も出さない。2026-12、メンテナー判断）
+    const tag = two ? `<small>小さい数字：B との差</small>` : "";
+    return `<div class="ss-t">ゆけ！勇者 成長予測${tag}</div>${eq}${st}${dun}${lv}<div class="ss-u">${SITE}</div>`;
   }
 
   // ===== 保存（yuke-calc-v2 の ss） =====
