@@ -60,8 +60,9 @@
     const src = [s.ws.g, s.as.g, ...s.its].filter(Boolean);
     const from = f => [...new Set(src.filter(f).map(x => x.name))].join("・");   // 力餅2つは1つにまとめる
     const m = r.mods, fx = [];
-    [["wBase", "武器の基本値"], ["wGrow", "武器の成長補正"], ["aBase", "防具の基本値"], ["aGrow", "防具の成長補正"]].forEach(([k, n]) => {
-      if (m[k] !== 1) fx.push(`${from(x => modKeys(x).includes(k))}（${n} ×${fmt(m[k])}）`); });
+    // 武器の倍率は武器なし、防具の倍率は防具なしのときは出さない（かける相手がなく、計算は変わらないので。2026-12、メンテナー判断）
+    [["wBase", "武器の基本値", s.ws.g], ["wGrow", "武器の成長補正", s.ws.g], ["aBase", "防具の基本値", s.as.g], ["aGrow", "防具の成長補正", s.as.g]].forEach(([k, n, g]) => {
+      if (m[k] !== 1 && g) fx.push(`${from(x => modKeys(x).includes(k))}（${n} ×${fmt(m[k])}）`); });
     if (r.exp) fx.push(`${from(x => startExp(null, null, [x]) > 0)}（出発時レベル${r.start}）`);
     if (r.kago.atk) fx.push("戦いの神様の加護（武器なし。攻+2〜3、計算は+2.5）");
     if (r.kago.def) fx.push("守りの神様の加護（防具なし。防+2〜3、計算は+2.5）");
