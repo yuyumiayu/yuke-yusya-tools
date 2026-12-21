@@ -248,11 +248,12 @@ console.log(`${total-bad}/${total} rows match`);
   const cnt = d => [d.length, d.filter(x => x.in_game).length];
   const all = ["weapons", "armors", "items"].map(f => D(f));
   const UNLOCKED = ["桜餅", "チョコ", "高級チョコ", "手作りチョコ",   // イベントで解禁された道具（2026-10、メンテナー確認）
-                    "アニバーサリーソード", "アニバーサリーメイル"];     // イベントで解禁された武器・防具（2026-12、メンテナー確認）
+                    "アニバーサリーソード", "アニバーサリーメイル",     // イベントで解禁された武器・防具（2026-12、メンテナー確認）
+                    "キャンディケイン", "ターキーメイル", "クリスマスケーキ"];   // クリスマスのイベントで解禁（2026-12、メンテナー確認）
   const ok = all.every(d => d.every(x => typeof x.in_game === "boolean"))
-    && cnt(all[0]).join() === "50,41" && cnt(all[1]).join() === "41,34" && cnt(all[2]).join() === "75,66"
+    && cnt(all[0]).join() === "50,42" && cnt(all[1]).join() === "41,35" && cnt(all[2]).join() === "75,67"
     && !all[0].find(x => x.name === "ふるびた剣2").in_game && all[0].find(x => x.name === "レイピア").in_game && all[0].find(x => x.name === "正宗").in_game
     && all.every(d => d.filter(x => (x.dungeons || []).some(g => g === "イベント限定" || g === "イベントアイテム")).every(x => x.in_game === UNLOCKED.includes(x.name)));
-  console.log(ok?"OK":"NG", "今のゲームにあるもの：武器41/50・防具34/41・道具66/75、イベント限定はイベントで解禁されたもの（桜餅・チョコ3種・アニバーサリーソード・メイル）だけ「ある」"); if(!ok) bad++;
+  console.log(ok?"OK":"NG", "今のゲームにあるもの：武器42/50・防具35/41・道具67/75、イベント限定はイベントで解禁されたもの（桜餅・チョコ3種・アニバーサリーソード・メイル・キャンディケイン・ターキーメイル・クリスマスケーキ）だけ「ある」"); if(!ok) bad++;
 }
 process.exitCode = bad ? 1 : 0;
