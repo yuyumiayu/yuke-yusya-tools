@@ -258,7 +258,7 @@
       if (pr.p === 0){ verdict = "Lv1 はクリティカルなし"; }
       else if (pr.upper <= 0.25){ cls = "up"; verdict = "上振れ"; detail = `クリティカルがこの回数以上になる確率は ${pct(pr.upper)}`; }
       else if (pr.lower <= 0.25){ cls = "down"; verdict = "下振れ"; detail = `クリティカルがこの回数以下になる確率は ${pct(pr.lower)}`; }
-      else detail = `クリティカルがこの回数以上になる確率 ${pct(pr.upper)}、以下になる確率 ${pct(pr.lower)}`;
+      else detail = `クリティカルがこの回数以上になる確率は ${pct(pr.upper)}`;      // 以下になる確率は出さない（2026-12、メンテナー判断）
       h += `<div class="pverdict"><span class="n ${cls}">${verdict}</span><span class="l">クリティカル ${ks}（${pr.n}回中、期待値 ${pr.expected.toFixed(1)}回）</span></div>` +
         (detail ? `<p class="guide" style="margin-top:0">${detail}</p>` : "") +
         `<dl class="facts" style="margin-top:8px"><dt>最終の見込み</dt><dd>` + (pr.done ? `+${st.pl}（完了）` :
