@@ -10,9 +10,7 @@ const add = (...vs) => { const o = {hp:0, atk:0, def:0, eva:0, luk:0};
   for (const v of vs) for (const k of K) o[k] += v[k] || 0; return o; };
 const mul = (v, r) => vec(k => r===1 ? v[k] : up(v[k]*r));
 
-// 力餅（武器基本値100%増）は、2つ持っても効果は1つ分（実機で確認、2026-12。docs/実機テスト.md #12）。
-// ゲームで直ったら false にする。計算・総当たりの組・画面の注意（ui.js）がこれに合わせて戻る
-const MOCHI_ONCE = true;
+// 力餅（武器基本値100%増）は、2つ持てば2つ分（+200%）。前は1つ分しか効かなかったが、ゲームで直った（2026-12-30。docs/実機テスト.md #13）
 const isMochi = x => !!x && /武器基本値100%増/.test(x.base_text || "");
 // 倍率のアビリティ：[アビリティ, 倍率のキー, 足す割合]。割合は足し算で合成する
 const AB_MODS = [[/防具基本値UP/, "aBase", 0.3], [/防具基本値2倍/, "aBase", 1.0], [/防具成長補正UP/, "aGrow", 0.5],
@@ -22,7 +20,7 @@ function mods(weapon, armor, items){
   const ab = [(weapon&&weapon.ability)||"", (armor&&armor.ability)||""].join("|");
   for (const [re, k, v] of AB_MODS) if (re.test(ab)) m[k] += v;
   let mochi = 0; for (const it of items) if (isMochi(it)) mochi++;
-  m.wBase += MOCHI_ONCE ? Math.min(mochi, 1) : mochi;
+  m.wBase += mochi;
   return m;
 }
 // 装備・道具1つが、どの倍率（mods のキー）にかかわるか。画面で「太陽の鎧（武器の基本値 ×1.3）」のように元を出すのに使う
@@ -139,4 +137,4 @@ function synth(g1, e1, g2, e2, bless){
     cost: Math.round((g1.price + g2.price) * (rarity * 0.2 + enhSum * 0.02)),
   };
 }
-if (typeof module !== "undefined") module.exports = {build, forest, synth, resonances, startExp, startLevel, K, MOCHI_ONCE, isMochi, opensSilver, changesStats, modKeys};
+if (typeof module !== "undefined") module.exports = {build, forest, synth, resonances, startExp, startLevel, K, isMochi, opensSilver, changesStats, modKeys};
