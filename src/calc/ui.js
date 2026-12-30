@@ -58,7 +58,7 @@
     if (K.some(k=>r.resBase[k])) rows.splice(1, 0, ["res", "うち共鳴", r.resBase, sgn]);
     if (r.start > 1) rows.splice(rows.length-1, 0, ["start", `出発時 Lv${r.start}`, r.at(r.start), String]);
     const src = [s.ws.g, s.as.g, ...s.its].filter(Boolean);
-    const from = f => [...new Set(src.filter(f).map(x => x.name))].join("・");   // 力餅2つは1つにまとめる
+    const from = f => [...new Set(src.filter(f).map(x => x.name))].join("・");   // 力餅2つは名前を1つにまとめる（倍率は2つ分）
     const m = r.mods, fx = [];
     // 武器の倍率は武器なし、防具の倍率は防具なしのときは出さない（かける相手がなく、計算は変わらないので。2026-12、メンテナー判断）
     [["wBase", "武器の基本値", s.ws.g], ["wGrow", "武器の成長補正", s.ws.g], ["aBase", "防具の基本値", s.as.g], ["aGrow", "防具の成長補正", s.as.g]].forEach(([k, n, g]) => {
@@ -294,10 +294,6 @@
     cur = {ws, as, i1, i2};
     syncPresets();
     $("i1h").textContent = itemHint(i1); $("i2h").textContent = itemHint(i2);
-    if (MOCHI_ONCE && isMochi(i1) && isMochi(i2)){                 // 力餅は2つ持っても効果は1つ分（engine.js MOCHI_ONCE）
-      const w = document.createElement("span"); w.className = "ng"; w.textContent = "※2つ目の力餅は効果が出ません";
-      $("i2h").append(document.createElement("br"), w);
-    }
     const res = resonances(ws.g, as.g, R);
     const r = build(ws.g, ws.e, as.g, as.e, [i1,i2], res);
     const bd = breakdown(r, {ws, as, its:[i1, i2]});
